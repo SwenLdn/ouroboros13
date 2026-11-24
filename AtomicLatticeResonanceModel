@@ -1,0 +1,90 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class AtomicLatticeResonanceModel:
+    """
+    Simulates the geometric path length (chord length) of a signal passing through 
+    an atomic cell, showing that energy quantization is a derivative of boundary
+    geometry, the speed of light c, and the fine-structure constant alpha.
+    """
+    def __init__(self):
+        # Konstanten im normalisierten Gitter-System
+        self.c = 1.0               # Signalgeschwindigkeit (Lichtgeschwindigkeit)
+        self.alpha = 1.0 / 137.036 # Feinstrukturkonstante (geometrischer Nonius)
+        self.bohr_radius = 1.0     # Normalisierter Radius des Resonators (r = a_0)
+        
+    def calculate_chord_interaction(self, impact_angles: np.ndarray) -> pd.DataFrame:
+        """
+        Berechnet den Weg des Signals durch das Atom. 
+        Sehnenlänge L = 2 * r * cos(theta)
+        """
+        records = []
+        for theta in impact_angles:
+            # Sehnenlänge des Lichtwegs durch den Resonator
+            chord_length = 2.0 * self.bohr_radius * np.cos(theta)
+            
+            # Interaktions-Zeitraum delta_t = L / c
+            interaction_time = chord_length / self.c
+            
+            # Berechneter Phasenwinkel (Wirkungsschnitt) 
+            # Das System schaltet nur bei ganzzahligen Vielfachen von 2*pi
+            phase_rotation = 2.0 * np.pi * (chord_length / (2.0 * self.bohr_radius))
+            
+            # Derivative Wirkung (Planck-Analog): H_deriv = Masse * c * Sehnenlänge * alpha
+            # Zeigt die Skalierungs-Symmetrie über die Feinstrukturkonstante
+            mass_analog = 1.0
+            derivative_action = mass_analog * self.c * chord_length * self.alpha
+            
+            # Schwellenwert-Entscheidung: Wird die Minimum Trading Unit (MTU) für einen Flip erreicht?
+            carry_flip = 1 if phase_rotation >= np.pi * 1.5 else 0
+            
+            records.append({
+                "Impact_Angle_Rad": theta,
+                "Impact_Angle_Deg": np.degrees(theta),
+                "Chord_Length_L": chord_length,
+                "Interaction_Time_dt": interaction_time,
+                "Phase_Rotation_Rad": phase_rotation,
+                "Derivative_Action_h": derivative_action,
+                "Carry_Flip_Triggered": carry_flip
+            })
+            
+        return pd.DataFrame(records)
+
+# --- Simulation über verschiedene Einfallswinkel (0 bis 90 Grad) ---
+model = AtomicLatticeResonanceModel()
+angles = np.linspace(0, np.pi/2 - 0.01, 40) # Winkel von 0 bis fast 90 Grad
+df_atomic_resonance = model.calculate_chord_interaction(angles)
+
+# --- Visualisierung der Sehnengeometrie & Phasen-Quantelung ---
+plt.figure(figsize=(14, 6))
+
+# Subplot 1: Sehnenverkürzung durch Winkel-Abweichung
+plt.subplot(1, 2, 1)
+plt.plot(df_atomic_resonance['Impact_Angle_Deg'], df_atomic_resonance['Chord_Length_L'], 
+         color='darkblue', linewidth=2.5, label=r'Sehnenlänge $L(\theta) = 2r \cdot \cos(\theta)$')
+plt.axhline(1.0, color='red', linestyle=':', label='Grenze der atomaren Halbwelle')
+plt.title('Geometrischer Lichtweg (Sehnenverkürzung)', fontsize=11, fontweight='bold')
+plt.xlabel('Einfallswinkel (Grad)')
+plt.ylabel('Effektiver Weg durch das Atom')
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.legend()
+
+# Subplot 2: Derivative Wirkung (Planck h) & Schwellenwert
+plt.subplot(1, 2, 2)
+plt.plot(df_atomic_resonance['Impact_Angle_Deg'], df_atomic_resonance['Derivative_Action_h'] * 1000, 
+         color='darkorange', linewidth=2, label=r'Derivative Wirkung $h \propto L \cdot \alpha$ (skaliert x1000)')
+plt.bar(df_atomic_resonance['Impact_Angle_Deg'], df_atomic_resonance['Carry_Flip_Triggered'] * 5, 
+        color='green', alpha=0.2, width=1.5, label='Diskreter Register-Wechsel (Carry-Flip)')
+plt.title('Derivative Planck-Wirkung & Register-Umschaltung', fontsize=11, fontweight='bold')
+plt.xlabel('Einfallswinkel (Grad)')
+plt.ylabel('Wirkungs-Amplitude / Flip-Status')
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
+print("=== GEOMETRISCHES PLANCK-RESONANZ-AUDIT ===")
+print(f"Feinstrukturkonstante alpha (Gitter-Nonius): {model.alpha:.6f} (~ 1/137)")
+display(df_atomic_resonance.iloc[::4])

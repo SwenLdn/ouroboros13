@@ -1,0 +1,41 @@
+# Orakel-Datenmodell (Omikuji) für Swen Werner (Heian-Schrein, späte 1990er Jahre)
+omikuji_data = {
+    "metadata": {
+        "owner": "Swen Werner",
+        "shrine": "平安神宮 (Heian Jingū / Heian-Schrein, Kyōto)",
+        "lot_number": "第一番 (Dai-ichi-ban / Nummer 1)",
+        "luck_level": "大吉 (Daikichi / Großes Glück)",
+        "epoch": "Späte 1990er Jahre (Japan)"
+    },
+    "poem": {
+        "original": "常監なる 松のみどりも 春くれば 互ひとしほの 色まさりけり",
+        "translation": "Selbst das immergründende Nadelkleid der Kiefer erstrahlt, sobald der Frühling einkehrt, in einer noch tieferen und kräftigeren Farbe."
+    },
+    "interpretation": {
+        "original": "此歌の意は「一年を通じ色に変りなき松の紡も、春になればなお一層鮭かにさえわたる」という事で、人世を清く正しく自分が選んだ道を歩んでおればおきな変化が無いようであっても時が来れば、その養った力を、なお一層発揮出来て、人もうらやむ幸せを得る事が可能である、常に自分を鍐え軽挙妄動を慎むこと。",
+        "translation": "Die Bedeutung des Gedichts ist: 'Selbst das Grün der Kiefer, das das ganze Jahr über seine Farbe nicht verändert, leuchtet umso frischer und klarer, wenn der Frühling kommt.' Wenn man im Leben rein und aufrichtig den selbst gewählten Weg geht, wird man – selbst wenn es zunächst nach keiner großen Veränderung aussieht – zur rechten Zeit die angesammelte Kraft umso stärker entfalten können und ein Glück erlangen, um das einen andere beneiden werden. Man soll sich stets selbst schulen und unüberlegtes, leichtfertiges Handeln vermeiden."
+    },
+    "life_areas": [
+        {"Bereich": "Wünsche / Hoffnungen (願望)", "Original": "望外の事以外はほぼ望のまんなり", "Bedeutung": "Abgesehen von völlig überzogenen Dingen wird sich fast alles wunschgemäß erfüllen."},
+        {"Bereich": "Erwartete Person (待人)", "Original": "来たる、吉報あり", "Bedeutung": "Die Person wird kommen; es gibt gute Nachrichten."
+        },
+        {"Bereich": "Verlorenes (失物)", "Original": "出る、上方にあり", "Bedeutung": "Es wird wieder auftauchen; es befindet sich weiter oben (oder: in Richtung der Hauptstadt / südwestlich)."},
+        {"Bereich": "Reisen (旅行)", "Original": "羽目をはずさねば吉、収稖あり", "Bedeutung": "Gut (glückverheißend), solange man nicht über die Stränge schlägt; die Reise wird ertragreich sein."},
+        {"Bereich": "Geschäfte / Handel (商業)", "Original": "上汐にのり、思わぬ利益あり", "Bedeutung": "Man reitet auf der Flutwelle (Aufwärtstrend) und erzielt unerwarteten Gewinn."},
+        {"Bereich": "Himmelsrichtung (方位)", "Original": "東の方よろし", "Bedeutung": "Die Richtung Osten ist günstig."},
+        {"Bereich": "Streitigkeiten (争事)", "Original": "間に人を立てるがよし", "Bedeutung": "Es ist ratsam, einen Vermittler einzuschalten."},
+        {"Bereich": "Umzug (移転)", "Original": "さしつかえなし", "Bedeutung": "Keine Einwände / unproblematisch."},
+        {"Bereich": "Geburt (お産)", "Original": "軽し、安心せる", "Bedeutung": "Leichte Geburt; sei unbesorgt."},
+        {"Bereich": "Krankheit (甕気)", "Original": "なおる", "Bedeutung": "Wird heilen."},
+        {"Bereich": "Heiratsantrag (繁談)", "Original": "あせらず時期を待て", "Bedeutung": "Nicht überstürzen, sondern den richtigen Zeitpunkt abwarten."},
+        {"Bereich": "Studium / Lernen (学業)", "Original": "着実に努力を重ねるだ、時至りて花開くべし", "Bedeutung": "Wenn man stetig und beharrlich Möhe aufwendet, wird die Zeit kommen, in der alles aufblôht."}
+    ]
+}
+
+# DataFrame für die Lebensbereiche generieren
+df_omikuji = pd.DataFrame(omikuji_data["life_areas"])
+
+print(f"=== OMIKUJI REPORT: {omikuji_data['metadata']['owner']} ===")
+print(f"Schrein: {omikuji_data['metadata']['shrine']}")
+print(f"Glücksstufe: {omikuji_data['metadata']['luck_level']} ({omikuji_data['metadata']['lot_number']})")
+display(df_omikuji)

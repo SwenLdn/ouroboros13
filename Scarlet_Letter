@@ -1,0 +1,81 @@
+import urllib.request
+import re
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from scipy.io.wavfile import write
+
+# 1. Text laden (Project Gutenberg: The Scarlet Letter, ID 25344)
+url = "https://gutenberg.org"
+raw_text = urllib.request.urlopen(url).read().decode("utf-8")
+
+# Haupttext extrahieren (ab Kapitel I "The Prison-Door")
+start_idx = raw_text.find("I. THE PRISON-DOOR")
+end_idx = raw_text.find("*** END OF THE PROJECT GUTENBERG EBOOK")
+text = raw_text[start_idx:end_idx]
+
+# Bereinigung und Tokenisierung in Wörter
+words = re.findall(r'\b[a-zA-Z]+\b', text.lower())
+
+# 2. Gleitende Textfenster (Abtastung des Buches)
+window_size = 60   # Fensterbreite in Wörtern
+step_size = 15     # Schrittweite (Auflösung der Zeitachse)
+windows = [
+    " ".join(words[i : i + window_size])
+    for i in range(0, len(words) - window_size, step_size)
+]
+
+# 3. Vektorisierung (TF-IDF) & Themen-Gewichtung
+vectorizer = TfidfVectorizer(stop_words="english", max_features=2500)
+tfidf_matrix = vectorizer.fit_transform(windows)
+
+# Optionales Thema definieren (z.B. Schafott, Licht, Scharlachrot)
+topic_query = vectorizer.transform(["scarlet letter scaffold bosom light shadow sin"])
+topic_resonance = cosine_similarity(tfidf_matrix, topic_query).flatten()
+
+# 4. Wiederholungsstärke R(t) berechnen (Echo aus der Vergangenheit des Buches)
+n_samples = len(windows)
+repetition_amplitude = np.zeros(n_samples)
+dominant_lag = np.zeros(n_samples)
+
+lookback_min = 10   # Direkt benachbarte Überlappung ignorieren
+lookback_max = 800  # Rückblick-Horizont für wiederkehrende Motive
+
+for t in range(lookback_min, n_samples):
+    start_lookback = max(0, t - lookback_max)
+    past_vectors = tfidf_matrix[start_lookback : t - lookback_min]
+    
+    # Ähnlichkeit des aktuellen Fensters zu allen früheren Fenstern im Horizont
+    sims = cosine_similarity(tfidf_matrix[t], past_vectors).flatten()
+    
+    # Stärkstes Echo und Abstand (Lag) bestimmen
+    max_sim_idx = np.argmax(sims)
+    repetition_amplitude[t] = sims[max_sim_idx]
+    dominant_lag[t] = (t - lookback_min) - max_sim_idx
+
+# Kombination aus allgemeiner Musterwiederholung und Themen-Resonanz
+signal_envelope = repetition_amplitude * (1 + 2.5 * topic_resonance)
+
+# 5. Transformation in eine Oszillationswellenfunktion Psi(t)
+t_axis = np.arange(n_samples)
+omega_0 = 0.25  # Grundfrequenz
+phase_shift = 2 * np.pi * (dominant_lag / lookback_max)
+psi_wave = signal_envelope * np.sin(omega_0 * t_axis + phase_shift)
+
+# 6. Auswertung der stärksten Resonanz-Peaks im Buch
+df_wave = pd.DataFrame({
+    "Sample_t": t_axis,
+    "Buch_Fortschritt_%": np.round((t_axis / n_samples) * 100, 1),
+    "Wiederholung_R": np.round(repetition_amplitude, 3),
+    "Themen_Faktor": np.round(topic_resonance, 3),
+    "Wellenamplitude_Psi": np.round(psi_wave, 3),
+    "Textauszug": [w[:65] + "..." for w in windows]
+})
+
+print("Top 10 Resonanz-Ausschläge in 'The Scarlet Letter':")
+print(df_wave.reindex(df_wave["Wellenamplitude_Psi"].abs().sort_values(ascending=False).index).head(10))
+
+# 7. Export als WAV-Audiodatei (Sonifikation der Buch-Welle)
+audio_signal = np.int16((psi_wave / np.max(np.abs(psi_wave))) * 32767)
+write("scarlet_letter_resonance.wav", 4410, audio_signal)

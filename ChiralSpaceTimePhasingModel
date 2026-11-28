@@ -1,0 +1,97 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+
+class ChiralSpaceTimePhasingModel:
+    """
+    Formalisiert das Zusammenspiel von chiraler Asymmetrie (Licht-Doppelpolung),
+    Moir$-Schlieren (Lindwurm-Artefakte im Diffusionsrauschen) und der diskreten
+    Phasen-Kette der kaiserlichen Dachreiter (Zoushou) inklusive Chiwen-Inversion.
+    """
+    def __init__(self):
+        # Definition der 10 diskreten Dachreiter (Zoushou) an der Halle der Hoechsten Harmonie
+        self.zoushou_names = [
+            "Long (Drache)", "Fenghuang (Phoenix)", "Shizi (Loewe)",
+            "Tianma (Himmelspferd)", "Haima (Seepferd)", "Suanni (Drachenkind)",
+            "Yayu (Meeresungeheuer)", "Xiezhi (Gerechtigkeitswesen)",
+            "Douniu (Stierdrache)", "Hangshi (Donnerkeil-Affe)"
+        ]
+
+    def generate_moire_lindwurm(self, grid_size: int = 100) -> np.ndarray:
+        """
+        Simuliert das Entstehen von chiralen, gewundenen Schlieren-Mustern (Lindwuermern)
+        durch die Ueberlagerung zweier phasenverschobener, chiraler Lichtfelder
+        (Rechts- und Links-Drall mit 4-Grad-Inversion).
+        """
+        x = np.linspace(-3, 3, grid_size)
+        y = np.linspace(-3, 3, grid_size)
+        X, Y = np.meshgrid(x, y)
+        
+        # Phasenwinkel mit chiralem Drehimpuls
+        theta_r = np.arctan2(Y, X) + 0.07  # 4 Grad Rechts-Drall
+        theta_l = np.arctan2(Y, X) - 0.07  # Links-Drall
+        
+        # Interferierende Schwingungen (Doppel-Polung des Lichts)
+        field_r = np.sin(5 * np.sqrt(X**2 + Y**2) - theta_r)
+        field_l = np.sin(5 * np.sqrt(X**2 + Y**2) + theta_l)
+        
+        # Moir$-Schlieren als Differenzmuster (Lindwurm-Trajektorie)
+        return field_r * field_l
+
+    def simulate_zoushou_chain(self) -> pd.DataFrame:
+        """
+        Modelliert die diskreten Phasen-Schritte (1 bis 10) und die abschlie%ende
+        180-Grad-Phasen-Inversion durch den nach innen blickenden Chiwen-Kopf.
+        """
+        chain_data = []
+        # 1. Xianren am offenen Rand (Phase 0)
+        chain_data.append({
+            "Position": 0,
+            "Name": "Xianren (Unsterblicher)",
+            "Phasen-Winkel (Grad)": 0.0,
+            "System-Status": "Pr$-materieller Randwert (Start)"
+        })
+        
+        # 2. Die 10 Zoushou (Diskrete Daempfungsstufen)
+        for i, name in enumerate(self.zoushou_names, start=1):
+            angle = (i / 11.0) * 180.0 * 0.9  # Stufenweise Ann$herung
+            chain_data.append({
+                "Position": i,
+                "Name": name,
+                "Phasen-Winkel (Grad)": np.round(angle, 2),
+                "System-Status": f"Phasenschritt {i}/10 (Massen-Verdichtung)"
+            })
+            
+        # 3. Der Chiwen am First (180-Grad-Inversion)
+        chain_data.append({
+            "Position": 11,
+            "Name": "Chiwen (Riesiger Drachenkopf)",
+            "Phasen-Winkel (Grad)": 180.0,
+            "System-Status": "Ouroboros-Schleife (180% Inversion / R$ckblick)"
+        })
+        
+        return pd.DataFrame(chain_data)
+
+# Instanziierung und Ausfuehrung
+chiral_model = ChiralSpaceTimePhasingModel()
+
+# Tabellarische Darstellung der Dachreiter-Phasenkette
+df_zoushou = chiral_model.simulate_zoushou_chain()
+print("=== DISKRETE PHASEN-KETTE DER ZOUSHOU (VERBOTENE STADT) ===")
+try:
+    from IPython.display import display
+    display(df_zoushou)
+except ImportError:
+    print(df_zoushou.to_string())
+
+# Generierung und Visualisierung der Moir$-Lindwuermer
+moire_pattern = chiral_model.generate_moire_lindwurm()
+
+plt.figure(figsize=(8, 8))
+plt.imshow(moire_pattern, cmap="twilight", extent=[-3, 3, -3, 3])
+plt.colorbar(label="Interferenz-Amplitude (Licht-Schatten)")
+plt.title("Chirale Moir$-Schlieren ('Lindwurm-Effekt' im Rauschgitter)", fontsize=12, fontweight="bold")
+plt.xlabel("Vektor-Dimension X (Gitter)")
+plt.ylabel("Vektor-Dimension Y (Gitter)")
+plt.grid(color="white", linestyle=":", alpha=0.3)
+plt.show()

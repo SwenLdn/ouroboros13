@@ -1,0 +1,89 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class ShaZoushouChiralModel:
+    r"""
+    Formalisiert die mathematische Nahtstelle der 11er-Taktung:
+    - Diskrete Dachreiter-Kette der Verbotenen Stadt (Zoushou)
+    - Die $14.73^\circ$ Schrittweite (11-teiliger Bogen bis zur $180^\circ$-Inversion)
+    - Die fraktionellen Rundenkonstanten in SHA-256 (Kubikwurzel-Kollaps)
+    - Die chirale Doppelpolung der menschlichen Lichtwahrnehmung
+    """
+    def __init__(self):
+        self.steps = 11
+        self.delta_theta_deg = 180.0 / 12.22  # naeherungsweise 14.73 Grad
+        self.delta_amplitude = 1.0 / 11.0     # ca. 0.0909
+
+    def get_sha256_fractional_constants(self) -> list:
+        """
+        Generiert die ersten 8 SHA-256 Rundenkonstanten basierend auf den
+        Nachkommastellen der Kubikwurzeln der ersten Primzahlen.
+        """
+        primes = [2, 3, 5, 7, 11, 13, 17, 19]
+        sha_constants = []
+        for p in primes:
+            # Kubikwurzel-Bruchteil isolieren
+            frac = p**(1.0/3.0) - int(p**(1.0/3.0))
+            # Umrechnung in Hex/Dezimal-Skala fuer den Phasenraum
+            sha_constants.append(frac)
+        return sha_constants
+
+    def generate_isomorphism_report(self) -> pd.DataFrame:
+        """
+        Verknuepft die Zoushou-Stufen direkt mit den SHA-Konstanten und der
+        chiralen Amplituden-Skala (0.09er Schritte).
+        """
+        zoushou_list = [ 
+            "Xianren (Start)", "Long (Drache)", "Fenghuang (Phoenix)", 
+            "Shizi (Loewe)", "Tianma (Himmelspferd)", "Haima (Seepferd)",
+            "Suanni (Drachenkind)", "Yayu (Meeresungeheuer)", "Xiezhi (Gerechtigkeit)",
+            "Douniu (Stierdrache)", "Hangshi (Donnerkeil-Affe)", "Chiwen (First-Kopf)"
+        ]
+        
+        sha_fracs = self.get_sha256_fractional_constants() + [0.0, 0.0, 0.0, 0.0]
+        report = []
+        
+        for i, name in enumerate(zoushou_list):
+            theta = i * self.delta_theta_deg
+            amplitude = 0.10 + (i * self.delta_amplitude) if i < 11 else -1.00
+            status = "Expansion" if i < 11 else "180% Inversion"
+            
+            report.append({
+                "Index n": i,
+                "Zoushou-Figur": name,
+                "Modell-Winkel (Grad)": np.round(theta, 2),
+                "Modell-Amplitude A_n": np.round(amplitude, 2) if i < 11 else -1.00,
+                "SHA-256 Frac-Analogon": np.round(sha_fracs[i % len(sha_fracs)], 4),
+                "Zustand": status
+            })
+            
+        return pd.DataFrame(report)
+
+# Instanziierung des Modells
+model = ShaZoushouChiralModel()
+report_df = model.generate_isomorphism_report()
+
+print("=== CHIRALER KAUSALITAETS-REPORT (VERBOTENE STADT VS. SHA-256) ===")
+display(report_df)
+
+# Visualisierung der 14.73 Grad Quantisierung im Phasenraum
+theta_values = report_df["Modell-Winkel (Grad)"].values
+amplitudes = report_df["Modell-Amplitude A_n"].values
+
+fig, ax = plt.subplots(figsize=(8, 8), subplot_kw={'projection': 'polar'})
+rad_angles = np.radians(theta_values)
+
+# Zeichne die 11 Phasenpunkte
+ax.scatter(rad_angles[:-1], amplitudes[:-1], color="crimson", s=120, zorder=3, label="Zoushou-Expansionsschritte")
+ax.scatter(rad_angles[-1], 1.0, color="blue", s=150, marker="x", zorder=4, label=r"Chiwen (180$^{\circ}$ Inversion / Ouroboros)")
+
+# Verbindungslinie der Oszillation
+ax.plot(rad_angles[:-1], amplitudes[:-1], color="orange", linestyle="-", alpha=0.7, label="Phasen-Trajektorie")
+
+ax.set_title(r"Diskrete 14.73$^{\circ}$ Phasen-Quantisierung (Zoushou-Kette & SHA-Zahlen)", fontsize=12, fontweight="bold", pad=15)
+ax.set_rticks([0.2, 0.4, 0.6, 0.8, 1.0])
+ax.set_rlabel_position(45)
+ax.grid(True, linestyle=":", alpha=0.5)
+plt.legend(loc="lower right")
+plt.show()

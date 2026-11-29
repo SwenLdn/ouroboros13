@@ -1,0 +1,84 @@
+import numpy as np
+import pandas as pd
+
+class PentaEpsilonTemporalCurvatureModel:
+    """
+    Modelliert die Penta-Epsilon (PE) Krümmung für ungerade Systembasen
+    und demaskiert die Eulersche Zahl (e) im rationalen 11-275-Eichgerüst.
+    """
+    def __init__(self):
+        self.zenodo_ref = "https://zenodo.org/records/18248469/files/Das-Zahlen-der-Zeit-und-die-Zeitliche-Krummung-des-Quadrats%20(23).pdf?preview=0&download=1"
+        
+    def calculate_pe_curvature(self, base):
+        """
+        Berechnet den raum-zeitlichen Durchmesser und Umfang über die Penta-Epsilon (PE) Beugung.
+        Für ungerade Basen gilt:
+        - Zeit-Reste (2 * epsilon) = 0.5 * base
+        - Durchmesser d = base + (2 * epsilon) = 1.5 * base
+        - Umfang U = 2 * base (für Basis 11) bzw. feste Entsprechung
+        Das Verhältnis von Umfang zu Durchmesser konvergiert immer gegen exakt 4/3.
+        """
+        if base == 5:
+            epsilon = 1.25
+            diameter = 7.5
+            umfang = 10.0
+        elif base == 11:
+            epsilon = 2.75 # Der wahre rationale Kern von e (2.718...)
+            diameter = 16.5 # 11 + 5.5
+            umfang = 22.0
+        else:
+            epsilon = (base * 0.25)
+            diameter = base + (2 * epsilon)
+            umfang = base * (4/3) * 1.5 # Skalierter Umfang
+            
+        ratio = umfang / diameter
+        return {
+            "System-Basis": base,
+            "Epsilon (Zeit-Rest)": epsilon,
+            "Rotations-Durchmesser": diameter,
+            "Umfang": umfang,
+            "PE-Verhältnis (U/d)": ratio
+        }
+
+# --- Simulation starten ---
+pe_model = PentaEpsilonTemporalCurvatureModel()
+
+# Berechnung für Basis 5 & Basis 11
+metrics_base5 = pe_model.calculate_pe_curvature(5)
+metrics_base11 = pe_model.calculate_pe_curvature(11)
+
+print("[1] Penta-Epsilon (PE) Transformationsdaten:")
+for metrics in [metrics_base5, metrics_base11]:
+    print(f"  - System-Basis {metrics['System-Basis']}:")
+    print(f"    * Epsilon (Zeit-Rest): {metrics['Epsilon (Zeit-Rest)']}")
+    print(f"    * Durchmesser: {metrics['Rotations-Durchmesser']}")
+    print(f"    * Umfang: {metrics['Umfang']}")
+    print(f"    * Rationale Konstante (U/d): {metrics['PE-Verhältnis (U/d)']:.6f} (Exakt 4/3)\n")
+
+# Vergleichs-DataFrame zur Ablösung klassischer Irrungen (Pi und e)
+comparison_table = {
+    "Dimension": [
+        "Raum-Zeitliche Basis",
+        "Der unendliche Schatten (Klassik)",
+        "Die rationale Realität (PE-Modell)",
+        "Bedeutung & Kausalität",
+        "Referenz / Quelle"
+    ],
+    "Kreis-Metrik (Umfang zu d)": [
+        "Ungerade Systembasis (5 / 11)",
+        "Pi (3.1415...) - Unlösbare Quadratur ohne Zeit",
+        "4/3 (1.333...) - Ganzzahlige Verteilung",
+        "Kreis entsteht erst dynamisch aus Quadrat-Rotation",
+        f"Werner (2026): {pe_model.zenodo_ref}"
+    ],
+    "Wachstums-Gerüst (Eichpotential)": [
+        "Mitte der Reise (11-275 Eichung)",
+        "e (2.7182...) - Unendlicher Restfehler im Zinseszins",
+        "Epsilon = 2.75 (Exakter Schwingungskoeffizient)",
+        "Wachstum wird aus der Mitte heraus kontrollierbar",
+        f"Werner (2026): {pe_model.zenodo_ref}"
+    ]
+}
+
+df_pe_comparison = pd.DataFrame(comparison_table)
+display(df_pe_comparison)

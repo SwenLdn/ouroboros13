@@ -1,0 +1,77 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class PhasenGeometrieEinheitsModell:
+    """
+    Modelliert die universelle Phasen-Struktur über die Zeitvariable t.
+    Demonstriert die Fehler von Modellen, die auf statischen Soll-Zuständen (dt=0) basieren.
+    """
+    def __init__(self):
+        self.t = np.linspace(0.01, 10, 500) # Die fließende Zeitachse
+        
+    def berechne_system_divergenz(self) -> tuple:
+        # Statische Näherung (dt -> 0): Erzeugt unendliche Fehler oder transzendente Näherungsketten
+        statische_fiktion = 1.0 / (self.t * 0.0) # Division durch 0-Zeit führt zu Singularitäten
+        
+        # Dynamische Zeit-Relation (Penta-Epsilon 4/3-Gerüst)
+        penta_epsilon_fluss = 4.0 / 3.0
+        
+        # Divergenz-Spannung zwischen statischen Erwartungen und realem Zeitfluss
+        spannungs_vektor = np.exp(0.5 * self.t)
+        
+        return penta_epsilon_fluss, spannungs_vektor
+
+# --- Simulation der Phasen-Entfaltung ---
+uni_modell = PhasenGeometrieEinheitsModell()
+pe_fluss, spannung = uni_modell.berechne_system_divergenz()
+
+# --- Unifizierte Visualisierung ---
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
+
+# Plot 1: Der Phasenraum-Kollaps bei dt=0
+ax1.plot(uni_modell.t, spannung, color='crimson', linewidth=3, label='Systemspannung (Verleugnung von dt)')
+ax1.axhline(y=1.333, color='teal', linestyle='--', linewidth=2.5, label='Harmonische PE-Konstante (4/3)')
+ax1.set_title("Eskalation statischer Systeme (AGB, Psyche, dt=0)", fontsize=11, fontweight='bold')
+ax1.set_xlabel("Systemzeit (t)")
+ax1.set_ylabel("Systemische Spannung / Asymmetrie")
+ax1.grid(True, linestyle=":")
+ax1.legend()
+
+# Plot 2: Das 11-275-Zahlennetzwerk (Symmetrie vs. Asymmetrie)
+theta = np.linspace(0, 2*np.pi, 200)
+ax2.plot(11 * np.cos(theta), 11 * np.sin(theta), label="Basis 11 (Materie-Rahmen)", color='black', alpha=0.3)
+ax2.plot(16.5 * np.cos(theta), 16.5 * np.sin(theta), label="Umfang-Krümmung 22 (Zeit-Raum)", color='darkblue', linewidth=2)
+ax2.scatter([0], [0], color='red', s=100, label="Nullpunkt (0=1, Ursprung)")
+ax2.set_aspect('equal')
+ax2.set_title("Penta-Epsilon Krümmung (4/3 Verhältnis)", fontsize=11, fontweight='bold')
+ax2.grid(True, linestyle=":")
+ax2.legend()
+
+plt.tight_layout()
+plt.show()
+
+# --- Das Systemische Einheits-Audit ---
+df_einheit = pd.DataFrame({
+    "Modell-Kontext": [
+        "I. Thermodynamik (Wasser)",
+        "II. Verbraucherschutz (iTunes)",
+        "III. Soziale Kopplung (Sitcom)",
+        "IV. Reine Arithmetik (Penta-Epsilon)"
+    ],
+    "Statische Illusion (dt=0)": [
+        "Soll-Siedetemperatur ist immer 100°C (ignoriert den Druck-Phasenraum).",
+        "Song-Kauf ist ewiges statisches Eigentum (ignoriert dynamische AGB-Änderung).",
+        "Wir haben nur Spaß / Keine Verpflichtung (ignoriert anwachsende reale Bindung).",
+        "Kreisfläche basiert auf transzendenter Zahl Pi (ignoriert zeitliche Krümmung des Quadrats)."
+    ],
+    "Die Dynamische Wahrheit (Zeit-Fluss)": [
+        "Der Siedepunkt passt sich der Umgebungsvariable Druck exakt an (Clausius-Clapeyron).",
+        "Die Gegenleistung wird einseitig gelöscht, da die Typushaftung fehlt.",
+        "Die Asymmetriespannung entlädt sich bei t=12 im Beziehungs-Drama.",
+        "Das Verhältnis von Umfang zu Durchmesser ist rational und exakt 4/3 (Penta-Epsilon 11-2.75)."
+    ]
+})
+
+print("\n=== DAS VEREINIGTE MANIFEST DER PHASENGEOMETRIE ===")
+display(df_einheit)

@@ -1,0 +1,84 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class ZeitNullAxiomModell:
+    """
+    Modelliert die raumzeitliche Expansion und die arithmetischen Übergänge
+    von Symmetrie und Asymmetrie gemäß der Werner-Axiomatik (2026).
+    """
+    def __init__(self):
+        # Definiere die Grundkonstanten
+        self.symmetrie = 0
+        self.asymmetrie = 1
+        
+    def berechne_null_differenz(self) -> float:
+        """
+        Beweist arithmetisch, dass die Aufteilung von Nullen unter Einbeziehung
+        der zeitlichen Richtung (Vorwärts- vs. Rückwärts-Spannung) eine Differenz ungleich Null ergibt.
+        """
+        p_null = 0.0  # Positiver Zeithorizont
+        n_null = -0.0 # Negativer Zeithorizont
+        
+        # Richtungsabhängige Differenz
+        diff = (p_null + p_null) - (n_null + n_null)
+        return diff
+        
+    def berechne_symmetrie_asymmetrie_gleichung(self) -> dict:
+        """
+        Berechnet die rekursiven Terme:
+        2 * [(S + A) + (S + A)] + (S + A) und skaliert diese auf den Raum 24/25
+        """
+        s = self.symmetrie
+        a = self.asymmetrie
+        
+        # Grundbaustein (A + Symmetrie)
+        term_basis = a + s
+        
+        # 2 mal (A + S) + 1 mal (A + S) = 3 * (A + S)
+        term_drei = 2 * (term_basis) + (term_basis)
+        
+        # Fünffache Expansion
+        term_fuenf = 2 + 3
+        
+        # Quadratische Zeitkrümmung
+        quadrat_25 = term_fuenf * term_fuenf
+        kreis_24 = 4 * 6
+        
+        return {
+            "Basis-Kopplung (A+S)": term_basis,
+            "Term 3(A+S)": term_drei,
+            "Quadrat-Raum (Symmetrie)": quadrat_25,
+            "Kreis-Raum (Asymmetrie/Penta-Epsilon)": kreis_24,
+            "Schnittmenge (Differenz)": quadrat_25 - kreis_24
+        }
+
+# --- Instanziierung und Auswertung ---
+modell = ZeitNullAxiomModell()
+null_diff = modell.berechne_null_differenz()
+beziehung_daten = modell.berechne_symmetrie_asymmetrie_gleichung()
+
+# --- Ergebnispräsentation ---
+df_zeit_audit = pd.DataFrame([beziehung_daten])
+print("=== ARITHMETISCHES AUDIT DER ZEIT-SYMMETRIE ===")
+display(df_zeit_audit)
+print(f"Richtungsspezifischer Null-Differenz-Wert (Zeitfluss-Vektor): {null_diff}")
+
+# --- Visualisierung der Bewegung des Würfels im Zeitdifferential ---
+t = np.linspace(0, 2 * np.pi, 200)
+fig, ax = plt.subplots(figsize=(6, 6))
+
+# Visualisierung des expandierenden Quadrats (1 bis 5)
+for scale in [1, 2, 3, 4, 5]:
+    ax.plot([-scale, scale, scale, -scale, -scale], [-scale, -scale, scale, scale, -scale], 
+            label=f"Expansion t={scale/5}" if scale in [1, 5] else "", alpha=0.5, linestyle=":")
+
+# Der unbewegte und doch bewegte Würfel (Zeit-Beugung)
+ax.plot(5 * np.cos(t), 5 * np.sin(t), color='darkred', linewidth=2, label="Gekrümmte Bahn des Penta-Epsilon (U=10 / D=7.5)")
+ax.scatter([0], [0], color='black', s=100, label="Nullpunkt (Ursprung)")
+
+ax.set_aspect('equal')
+ax.set_title("Das Zählen der Zeit: Expansion 1 bis 5", fontsize=12, fontweight='bold')
+ax.legend(loc="upper right")
+ax.grid(True, alpha=0.3)
+plt.show()

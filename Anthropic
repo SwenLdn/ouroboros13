@@ -1,0 +1,44 @@
+{
+  "platform": "LinkedIn",
+  "post_metadata": {
+    "author": {
+      "name": "Swen Werner",
+      "title": "Bevollmächtigter ouroboros13.io",
+      "relationship": "Sie"
+    },
+    "timestamp": "6 Min.",
+    "urn": "urn:li:share:7533567300608671744",
+    "embed_html": "<iframe src=\"https://www.linkedin.com/embed/feed/update/urn:li:share:7533567300608671744\" height=\"1644\" width=\"504\" frameborder=\"0\" allowfullscreen=\"\" title=\"Eingebetteter Beitrag\"></iframe>",
+    "referenced_link": "https://lnkd.in/eY-qTKbx",
+    "hashtags": [
+      "#RSA",
+      "#phasegeometry",
+      "#Anthropic",
+      "#ArtificialIntelligence",
+      "#NoHumanIntelligence",
+      "#ThinkBeforeYourWrite"
+    ]
+  },
+  "content": {
+    "opening_statement": "Anthropic always wins the category \"The most uninformed people work here.\" Their latest #RSA papers https://lnkd.in/eY-qTKbx are borrowing a little bit from #phasegeometry (without disclosing that but ok). For the most parts, their 4 papers on lattices: a Lean 4 formalization are absurd nonsense.",
+    "critique_examples": [
+      {
+        "quoted_text": "The inputs have at most β bits, where β ≥2; C denotes a positive absolute constant, which may be different at each occurrence, log = log2,",
+        "analyses": [
+          {
+            "target_phrase": "The inputs have at most β bits, where β ≥2.",
+            "critique": "This is a logical impossibility: It claims a maximum, yet means a minimum, turning a fixed hardware condition into a logical contradiction without even noticing it.",
+            "proposed_correction": "The inputs have at least 2 bits / min 2."
+          },
+          {
+            "target_phrase": "C denotes a positive absolute constant, which may be different at each occurrence",
+            "critique": "That is hilarious because it says our constant is a constant with constantly changing values.",
+            "analogy": "The symbol '$' denotes a monetary amount in the currency US dollars, which can represent a completely different currency with each posting (e.g., $ = YEN)."
+          }
+        ]
+      }
+    ],
+    "general_assessment": "An AI is not an intelligence and if the people running the AI have no understanding what they are talking about, they cannot assess the output their software generates. What their paper proves once again is that AI can quote age old ideas without disclosing that they are indeed quoting. Trivial physical realities—such as rounding to machine precision (P bits), swapping adjacent registers when out of order, or masking inactive carries—are dressed up with Gaussian measures, Haar integrals, and Greek lettering to simulate groundbreaking depth. A student handing in such a paper would not even get as far as having the content assessed but would be failed for failing formal minimum standards. You must reference when you build your argument on others work and you cannot turn trivia into science by expressing trivia with Greek letters that you don't understand yourself. Any rigorous academic examiner or auditor would reject this at the door on formal grounds alone: you cannot redefine constants into variables, you cannot turn a minimum constraint into a leaky maximum, and you cannot repackage classical deterministic mechanics as novel complexity theory.",
+    "closing_statement": "And these are just a few examples .. there are hundreds of absurd statements that invalidate themselves and they are too incompetent to understand this. Armageddon may come!"
+  }
+}

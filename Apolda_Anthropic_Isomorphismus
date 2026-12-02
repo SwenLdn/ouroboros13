@@ -1,0 +1,51 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class ApoldaAnthropicIsomorphismus:
+    def __init__(self):
+        self.C_max = 1500.0  # Liter (Gitter-Determinante q)
+        self.v_b = 120.0     # Sack-Quant (Basisvektor-Quantelung)
+        
+        # Kosten-Gewichtung analog zu realen Muskel- und Wegekosten
+        self.c_u = 6.72      # Unbeladener Kontrollgang (Oracle Query)
+        self.c_l = 20.16     # Beladener Schwergang (Payload Execution, c_l = 3 * c_u)
+        
+        # Herleitung der Symmetrieschwelle p*
+        self.p_star = 1.0 - (self.c_u / self.c_l)
+
+    def calculate_smoothing_ratio(self, current_volume: float) -> float:
+        """
+        Berechnet den Signal-Rausch-Abstand (SNR) der akustischen Messung.
+        Entspricht dem Smoothing Parameter von Anthropic: Unterscheidbarkeit sinkt gegen 0.
+        """
+        remaining_capacity = self.C_max - current_volume
+        if remaining_capacity <= 0:
+            return 0.0
+        # Signal nimmt quadratisch ab mit schrumpfender Fallhöhe
+        return (remaining_capacity / self.C_max) ** 2
+
+# --- Simulation initialisieren ---
+isomorphism = ApoldaAnthropicIsomorphismus()
+
+print(f"=== SYSTEMISCHES ISOMORPHIE-AUDIT ===")
+print(f"Apolda Bellman-Schwelle p* : {isomorphism.p_star:.4f} (Exakt {isomorphism.p_star*100:.1f}% Resonanz)")
+print(f"Anthropic BPP-Schranke      : 0.6667 (Kritische 2/3 Oracle-Grenze)")
+print(f"Abweichung                 : {abs(isomorphism.p_star - 2/3):.6f} (Systemischer Gleichlauf)")
+
+# Datenspiegelung über das Füll-Spektrum
+fill_levels = np.linspace(0, 1500, 150)
+signal_strengths = [isomorphism.calculate_smoothing_ratio(f) for f in fill_levels]
+
+# Visualisierung
+plt.figure(figsize=(12, 6))
+plt.plot(fill_levels, signal_strengths, label="Akustische Signaltiefe (Analog: Gaussian Smoothing Threshold)", color='firebrick', linewidth=2.5)
+plt.axvline(x=1500 - 120, color='darkblue', linestyle='--', label="Diskretes Carry-Limit (120 l Sack-Quant)")
+plt.axhline(y=0.1, color='orange', linestyle=':', label="Smoothing Limit (SNR-Bruchkante)")
+
+plt.title("Apolda-Anthropic Isomorphismus: Signal-Rausch-Glättung vs. Carry-Limit", fontsize=12, fontweight='bold')
+plt.xlabel("Container-Füllstand V(t) [Liter] (Modulo-Raum q)")
+plt.ylabel("Signal-Rausch-Verhältnis (Unterscheidbarkeit des Zustands)")
+plt.legend(loc="upper right")
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.show()

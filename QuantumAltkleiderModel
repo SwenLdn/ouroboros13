@@ -1,0 +1,76 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+class QuantumAltkleiderModel:
+    def __init__(self, C_max=1500, v_b=120):
+        self.C_max = C_max
+        self.v_b = v_b
+        # Diskrete Zustandsräume (Spins/Gitterpunkte von 0 bis C_max in v_b Schritten)
+        self.states = np.arange(0, self.C_max + 1, self.v_b)
+        self.num_states = len(self.states)
+        
+    def get_wavefunction(self, expected_fill: float, uncertainty: float) -> np.ndarray:
+        """
+        Berechnet die quantenanaloge Amplitudenverteilung psi(x) über den Füllständen.
+        """
+        # Gaußsche Amplitudenverteilung
+        amplitudes = np.exp(-0.5 * ((self.states - expected_fill) / uncertainty) ** 2)
+        # Normierung: Summe der Quadrate (Wahrscheinlichkeiten) muss 1 sein
+        probabilities = amplitudes ** 2
+        probabilities /= np.sum(probabilities)
+        return np.sqrt(probabilities)
+
+    def apply_back_action(self, psi: np.ndarray) -> np.ndarray:
+        """
+        Beobachtereffekt (Back-Action): Ein eigener erfolgreicher Einwurf verschiebt
+        das System um ein unteilbares Quant v_b nach rechts.
+        """
+        psi_new = np.zeros_like(psi)
+        # Verschiebung des Zustandsraums (Sack wurde eingeworfen)
+        psi_new[1:] = psi[:-1]
+        # Restwahrscheinlichkeit für den Randzustand (Überlauf-Kollaps)
+        psi_new[-1] += psi[-1]
+        return psi_new
+
+# --- Simulation & Phasen-Verlauf ---
+quantum_model = QuantumAltkleiderModel()
+
+# Zustand vor dem Einwurf (Erwarteter Füllstand 800 Liter, geringe Unsicherheit)
+psi_initial = quantum_model.get_wavefunction(expected_fill=800, uncertainty=150)
+p_initial = psi_initial ** 2
+
+# Zustand NACH eigenem Einwurf (Quanten-Back-Action)
+psi_after_drop = quantum_model.apply_back_action(psi_initial)
+p_after_drop = psi_after_drop ** 2
+
+# --- Visualisierung der Quantenanalogie ---
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+
+# Plot A: Zustandsverschiebung durch Beobachter-Einfluss (Back-Action)
+ax1.bar(quantum_model.states, p_initial, width=80, color='teal', alpha=0.6, label=r"Vor Einwurf $|\psi_{initial}|^2$", edgecolor='black')
+ax1.bar(quantum_model.states, p_after_drop, width=80, color='crimson', alpha=0.4, label=r"Nach Einwurf (Back-Action) $|\psi_{final}|^2$", edgecolor='black')
+ax1.axvline(quantum_model.C_max - quantum_model.v_b, color='red', linestyle='--', linewidth=2, label="Kritische Überlaufgrenze (BDD)")
+ax1.set_title("A: Quantenmechanischer Beobachtereffekt (Zustands-Verschiebung)", fontsize=11, fontweight='bold')
+ax1.set_xlabel("Füllstand des Containers [Liter]")
+ax1.set_ylabel("Wahrscheinlichkeitsdichte (Amplitude^2)")
+ax1.grid(True, linestyle=':', alpha=0.6)
+ax1.legend()
+
+# Plot B: Unschärfe-Korridor (Zeit-Energie-Unschärfe)
+# x-Achse: Suchzeit (Präzision), y-Achse: Energieverlust (Vergeblichkeit)
+t_search = np.linspace(0.1, 10, 100)
+energy_uncertainty = 1.0 / t_search # Analogon zur Unschärferelation
+
+ax2.plot(t_search, energy_uncertainty, color='purple', linewidth=2.5, label="Unschärferelation dE * dt >= h/2")
+ax2.fill_between(t_search, energy_uncertainty, 10, color='purple', alpha=0.1, label="Erlaubter Zustandsraum")
+ax2.set_title("B: Energie-Zeit-Unschärfe im Transportentscheid", fontsize=11, fontweight='bold')
+ax2.set_xlabel("Sondierungszeit / Wartezeit [Tage]")
+ax2.set_ylabel("Energetisches Risiko (Umsonst-Tragen)")
+ax2.set_xlim(0.5, 10)
+ax2.set_ylim(0, 3)
+ax2.grid(True, linestyle=':', alpha=0.6)
+ax2.legend()
+
+plt.suptitle("Diskretes Quantenanalogon: Apoldaer Container-Register", fontsize=13, fontweight='bold')
+plt.tight_layout()
+plt.show()

@@ -1,0 +1,58 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+class LatticeConvergencePredictor:
+    def __init__(self, resonance_target: float = 2.0 / 3.0):
+        self.resonance_target = resonance_target
+
+    def predict_convergence(self, dimension: int, scaling_factor: float) -> dict:
+        """
+        Berechnet die Resonanz-Distanz und prognostiziert das Konvergenzverhalten.
+        """
+        # Effektive Phasen-Interferenz berechnen
+        phase_interference = (scaling_factor * dimension) % 1.0
+        
+        # Distanz zum idealen 2:3-Kollaps-Ziel
+        resonance_distance = abs(phase_interference - self.resonance_target)
+        
+        # Ein Gitter konvergiert, wenn es sich sehr nah am 2:3-Kollaps-Knoten befindet
+        converges = resonance_distance < 0.15
+        stability_score = 1.0 - (1.0 / (1.0 + resonance_distance))
+
+        return {
+            "Dimension": dimension,
+            "Scaling": scaling_factor,
+            "Phase_Interference": phase_interference,
+            "Resonance_Distance": resonance_distance,
+            "Stability_Score": stability_score,
+            "Prediction": "Kollaps / Konvergenz" if converges else "Metastabil / Rauschen"
+        }
+
+# --- Simulation über verschiedene Gitter-Dimensionen ---
+predictor = LatticeConvergencePredictor()
+scenarios = []
+
+# Simulation für Dimensionen 2 bis 24 mit einem variierenden Gitter-Skalierungsfaktor
+for dim in range(2, 25):
+    # Ein Skalierungsfaktor, der die Symmetrie stört
+    scaling = 0.283 + (dim * 0.005)
+    scenarios.append(predictor.predict_convergence(dim, scaling))
+
+df_predictions = pd.DataFrame(scenarios)
+
+# --- Visualisierung der Konvergenz-Zonen ---
+plt.figure(figsize=(10, 5))
+colors = ['red' if x == 'Kollaps / Konvergenz' else 'blue' for x in df_predictions["Prediction"]]
+
+plt.scatter(df_predictions["Dimension"], df_predictions["Resonance_Distance"], c=colors, s=100, alpha=0.8, edgecolors='black')
+plt.axhline(0.15, color='gray', linestyle='--', alpha=0.5, label="Kollaps-Grenzbereich (Resonanz-Threshold)")
+plt.title("Konvergenz-Prognose im Gitterraum über die 2:3-Resonanzdistanz", fontsize=12, fontweight='bold')
+plt.xlabel("Gitter-Dimension (n)")
+plt.ylabel("Distanz zur 2:3-Phasen-Arretierung")
+plt.grid(True, linestyle=':', alpha=0.6)
+plt.legend()
+plt.show()
+
+# Ergebnisse anzeigen
+display(df_predictions.head(10))

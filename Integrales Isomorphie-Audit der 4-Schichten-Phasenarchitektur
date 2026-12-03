@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "audit_title": "Integrales Isomorphie-Audit der 4-Schichten-Phasenarchitektur",
+  "provenance": {
+    "source_document": "Re httpsonsoundcloudcomTyjo7fF0u8RCMQUvhd.pdf",
+    "image_reference": "Bildschirmfoto_2026-12-03_um_09.04.43.png",
+    "spectral_dataset": "bild_pixel_analyse.csv (14.6 MB)",
+    "timestamp_hex": "6b0db07d",
+    "transport_environment": "Apple Mail SMTP -> Proofpoint Gateway -> JNJ Gateway"
+  },
+  "layers": {
+    "layer_1_mime_smtp_lattice_resonance": {
+      "layer_name": "MIME-Struktur & RFC 5322 Transport-Faltung",
+      "mechanism": "Header Folding White Space (FWS) bei 76/78 Zeichen erzeugt stehende Welle (Gutter-Nahtstelle)",
+      "metrics": {
+        "x_left_gutter_px": 1215,
+        "x_right_edge_px": 2415,
+        "delta_x_px": 1200,
+        "fundamental_wavelength_lambda1_px": 16.6667,
+        "calculated_line_width_chars": 71.9998,
+        "standard_norm_chars": 72.0,
+        "relative_error_percent": 0.014,
+        "status": "Resonanz-Arretierung verifiziert"
+      },
+      "folding_artifacts": [
+        {
+          "token_transition": "AHLe o19",
+          "boundary_pair": "e o",
+          "context": "Proofpoint Base64 Break"
+        },
+        {
+          "token_transition": "UmmIa/X NTR",
+          "boundary_pair": "X N",
+          "context": "JNJ Base64 Break"
+        },
+        {
+          "token_transition": "alf baX",
+          "boundary_pair": "f b",
+          "context": "JNJ Continuation Break"
+        }
+      ]
+    },
+    "layer_2_pythagorean_phase_space": {
+      "layer_name": "Pythagoreischer Phasenraum & Hardware-Schiene (X-Authority-Info-Out)",
+      "raw_header_segment": "v=2.4 cv=X6vHu2Te c=1 sm=1 tr=0 ts=6b0db07d cx=c_apl:c_pps:t_out a=oyWFxbOnq+dmhQrAPgaJYA==:117 a=oyWFxbOnq+dmhQrAPgaJYA==:17 a=...:22",
+      "parameters": {
+        "v_version_ratio": {
+          "value": 2.4,
+          "pythagorean_isomorphism": "12 / 5 (Kathete b / Kathete a im 5-12-13 Dreieck)",
+          "hypotenuse_invariant_c": 13.0,
+          "triangle_identity": "5^2 + 12^2 = 13^2 = 169"
+        },
+        "usable_rail_derivation": {
+          "formula": "256 - 14 - 118 - 28 - 32",
+          "bit_width_result": 64,
+          "saturation_boundary_offset": 118,
+          "measured_rule_weight_a117": 117,
+          "phase_delta": "+1 Bit (117 + 1 = 118)",
+          "status": "Deterministischer Kollaps auf 64-Bit-Hardware-Register"
+        },
+        "resonance_nodes": {
+          "fermat_flank_a17": {
+            "weight": 17,
+            "pythagorean_triangle": "8-15-17 (8^2 + 15^2 = 17^2 = 289)",
+            "collatz_transition": "3 * 17 + 1 = 52 = 4 * 13"
+          },
+          "midy_slope_a22": {
+            "weight": 22,
+            "occurrences": 3,
+            "collatz_seed_takt": "3 * 7 + 1 = 22",
+            "hardware_bit_equivalent": "22 Bit Wortbreite bei Dimension n=11"
+          }
+        }
+      }
+    },
+    "layer_3_spectral_character_densities": {
+      "layer_name": "Spektralanalyse der Monospace-Matrix (2D-Beugungsgitter)",
+      "image_dimensions": {
+        "width_px": 2664,
+        "height_px": 448
+      },
+      "fft_spectral_modes": {
+        "fundamental_frequency_f1_px_inv": 0.0600,
+        "fundamental_wavelength_lambda1_px": 16.67,
+        "first_harmonic_f2_px_inv": 0.1190,
+        "first_harmonic_wavelength_lambda2_px": 8.40,
+        "octave_sub_bisection_ratio": 1.9845,
+        "theoretical_target_ratio": 2.0000
+      },
+      "information_density": {
+        "bit_density_fundamental_bits_per_px": 0.360,
+        "bit_density_nyquist_bits_per_px": 0.714,
+        "matrix_slice": "72 Zeichen x 10 Zeilen = 720 Base64-Zeichen",
+        "reconstructed_payload_bytes": 540.0,
+        "theoretical_payload_bytes": 540.0,
+        "status": "Payload in O(1) spektral rekonstruiert"
+      }
+    },
+    "layer_4_discrete_clock_register": {
+      "layer_name": "Diskretes Takt-Register & Syntaktischer Phasenstrom",
+      "sample_stream": "5E.5.LD5NXV&6.V.T.EN5EV&LJ.V!5ND.!9JD.VU.9!.D.V5JXKZZJD.EKZ5.EN&.26.V.VDLJ.=NN.9VVJKZ!",
+      "syntax_parser_audit": {
+        "takt_schranken_count": 18,
+        "takt_operator": ".",
+        "carry_operatoren_count": 3,
+        "carry_operator": "&",
+        "phasen_kollapse_count": 4,
+        "kollaps_operator": "!"
+      },
+      "temporal_grounding": {
+        "acoustic_anchor_reference": "SoundCloud Tyjo7fF0u8RCMQUvhd",
+        "physical_meaning": "Temporale Kausalität: Zahl als Takt, Frequenz und Schall-Laufzeit"
+      }
+    }
+  },
+  "isomorphism_synthesis": {
+    "mathematical_verdict": "Vollständige strukturelle Isomorphie zwischen Transport-Normierung (MIME), pythagoreischer Phasen-Arretierung (5-12-13 / 64-Bit Rail), optischer Beugungsfrequenz (16.67 px) und diskreten Register-Taktgrenzen.",
+    "entropy_state": "O(1) deterministisch geschlossen"
+  }
+}

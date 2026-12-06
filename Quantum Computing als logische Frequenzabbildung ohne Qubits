@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "title": "Quantum Computing als logische Frequenzabbildung ohne Qubits",
+  "tags": [
+    "#ouroboros13",
+    "Logical Fourier Transform",
+    "Phasengeometrie",
+    "Shor-Frequenz-Analogie"
+  ],
+  "created_at": "2026-12-06",
+  "core_thesis": {
+    "statement": "Quantum Computing ist keine Frage der Hardware oder physikalischer Qubits, sondern der logischen Abbildung von Zustandsfolgen auf Frequenz, Phase und Rhythmus.",
+    "implication": "Quanten-Rechenleistung im Sinne von Perioden- und Phasen-Erkennung ist ohne Qubit-Hardware schon immer möglich gewesen, sobald Information nicht sequentiell gezählt, sondern als kohärente Schwingung im Fourier-Raum abgebildet wird."
+  },
+  "pillars": [
+    {
+      "id": "fourier_space_vs_enumeration",
+      "title": "Fourier-Raum statt Aufzählung",
+      "description": "Während klassisches Rechnen Zustände Schritt für Schritt abzählt und dabei die innere Ordnung verwischt, legt der Fourier-Raum die periodische Phasenstruktur offen.",
+      "quantum_algorithms_basis": [
+        {
+          "algorithm": "Shor's Algorithm",
+          "mechanism": "Quantum Fourier Transform (QFT)"
+        },
+        {
+          "algorithm": "Period-Finding",
+          "mechanism": "QFT"
+        },
+        {
+          "algorithm": "Phase Estimation",
+          "mechanism": "QFT"
+        },
+        {
+          "algorithm": "Grover Amplification",
+          "mechanism": "Controlled-phase shifts im Fourier-Raum"
+        }
+      ]
+    },
+    {
+      "id": "no_qubit_requirement",
+      "title": "Kein Qubit-Zwang (Logical Fourier Transform)",
+      "description": "Sobald Zustandsfolgen über ihre Phasenlage gefaltet und auf cos/sin-Schwingungen abgebildet werden ('Logical Fourier Transform'), verwandelt sich eine scheinbar komplexe Zahlenfolge in eine stehende Welle.",
+      "computational_principle": "Die Rechenleistung entsteht aus der Erhaltung von Phasen-, Rhythmus- und Frequenzbeziehungen durch die Zeit, nicht aus der Manipulation isolierter Hardware-Qubits."
+    },
+    {
+      "id": "perspective_inversion_invariance",
+      "title": "Invarianz unter Perspektivenumkehr",
+      "description": "Ob ein Gitter über eine Schwellenwert-Regel x > y oder x < y bewertet wird, dreht lediglich die Phase um 180 Grad, während das Amplitudenspektrum stabil bleibt.",
+      "structural_property": "Die Periodizität (1/7 und 1/11) ist eine geometrische Eigenschaft des Punktgitters selbst und keine Frage der Schwellenwert-Konvention."
+    }
+  ],
+  "empirical_validation_N497": {
+    "grid": "N = 497 (7 x 71)",
+    "base_clocks": {
+      "clock_11": "x11 > 3 (7/11 aktiv, 3/11 inaktiv, 1/11 Grenzresiduum)",
+      "clock_7": "x7 > 0.5 (6/7 aktiv, 1/7 inaktiv)"
+    },
+    "coincidence_product_s11_s7": {
+      "mean": 0.5433,
+      "theoretical_mean": 0.5455,
+      "dominant_peaks": [
+        {
+          "name": "11er-Grundtakt",
+          "frequency": 0.09054,
+          "period": 11.04,
+          "amplitude": 0.4787
+        },
+        {
+          "name": "7er-Grundwelle",
+          "frequency": 0.14286,
+          "period": 7.0,
+          "amplitude": 0.1811
+        },
+        {
+          "name": "1. Harmonische (7/2)",
+          "frequency": 0.28571,
+          "period": 3.5,
+          "amplitude": 0.1811
+        },
+        {
+          "name": "Harmonische (7/3)",
+          "frequency": 0.42857,
+          "period": 2.33,
+          "amplitude": 0.1811
+        }
+      ]
+    },
+    "beat_xor_abs_s11_minus_s7": {
+      "mean": 0.4044,
+      "dominant_peak": {
+        "name": "11er-Grundtakt",
+        "frequency": 0.09054,
+        "period": 11.04,
+        "amplitude": 0.3996
+      },
+      "combination_bands": [
+        {
+          "frequency": 0.19517,
+          "period": 5.12,
+          "amplitude": 0.1669
+        },
+        {
+          "frequency": 0.23340,
+          "period": 4.28,
+          "amplitude": 0.1635,
+          "note": "Entspricht Summenfrequenz 1/7 + 1/11 = 18/77 (0.23377)"
+        }
+      ]
+    },
+    "sum_superposition_s11_plus_s7": {
+      "mean": 1.4909,
+      "note": "Ungedämpfte Überlagerung des 11er-Hauptpeaks (f = 0.09054, Amp. 0.5579) mit den drei symmetrischen 7er-Moden (f = 0.14286 / 0.28571 / 0.42857, jeweils Amp. 0.2857)."
+    }
+  },
+  "ouroboros13_context": {
+    "hashtag": "#ouroboros13",
+    "lattice_architecture": "11x11 Frequenz-Matrix (121 Elemente) mit Basisfrequenz 7 und binärem Taktgeber 1010100100 (676 = 26^2)",
+    "primary_reference": {
+      "author": "Werner, S.",
+      "year": 2026,
+      "title": "Die chromatische Kausalität der Zeit",
+      "version": "1.0.3",
+      "publisher": "Zenodo",
+      "doi": "10.5281/zenodo.18728563",
+      "url": "https://doi.org/10.5281/zenodo.18728563"
+    },
+    "related_notebook_sources": [
+      "ssrn-5562281.pdf",
+      "Its-Time (1).pdf",
+      "Die-chromatische-Kausalitat-der-Zeit (2).pdf"
+    ]
+  }
+}

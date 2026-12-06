@@ -1,0 +1,176 @@
+"""
+Quadranten-Zahlensystem (3x3-Punktgitter wie chinesische Schriftzeichen)
+Modellierung von Darstellung, Zähl-Multiplikation, Marker-Logik (§) und Faktorisierung durch Spaltenzählung.
+"""
+
+from dataclasses import dataclass
+from typing import List, Tuple, Dict
+
+
+# 3x3-Matrix pro Ziffer (Zeilen: oben, mitte, unten | Spalten: links, mitte, rechts)
+QUADRANT_GRIDS: Dict[int, List[List[int]]] = {
+    0: [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+    ],
+    1: [
+        [0, 0, 0],
+        [0, 1, 0],
+        [0, 0, 0],
+    ],
+    2: [
+        [0, 0, 0],
+        [1, 0, 1],
+        [0, 0, 0],
+    ],
+    3: [
+        [0, 0, 0],
+        [1, 1, 1],
+        [0, 0, 0],
+    ],
+    4: [
+        [1, 0, 1],
+        [0, 0, 0],
+        [1, 0, 1],
+    ],
+    5: [
+        [1, 0, 1],
+        [0, 1, 0],
+        [1, 0, 1],
+    ],
+    6: [
+        [1, 0, 1],
+        [1, 0, 1],
+        [1, 0, 1],
+    ],
+    7: [
+        [1, 0, 1],
+        [1, 1, 1],
+        [1, 0, 1],
+    ],
+    8: [
+        [1, 1, 1],
+        [1, 0, 1],
+        [1, 1, 1],
+    ],
+    9: [
+        [1, 1, 1],
+        [1, 1, 1],
+        [1, 1, 1],
+    ],
+}
+
+
+def column_counts(digit: int) -> Tuple[int, int, int]:
+    """Zählt die Punkte in (Links, Mitte, Rechts) für einen Quadranten."""
+    if digit == 10:
+        # 10 = Kasten im Zentrum: symbolisch ein 10er-Zentrum
+        return (0, 10, 0)
+    grid = QUADRANT_GRIDS[digit]
+    left = sum(row[0] for row in grid)
+    mid = sum(row[1] for row in grid)
+    right = sum(row[2] for row in grid)
+    return (left, mid, right)
+
+
+def render_quadrant(digit: int) -> List[str]:
+    """Rendert einen einzelnen Quadranten als 3 ASCII-Zeilen."""
+    if digit == 10:
+        return ["   ", " □ ", "   "]
+    grid = QUADRANT_GRIDS[digit]
+    return ["".join("●" if cell else "·" for cell in row) for row in grid]
+
+
+def encode_number_with_marker(n: int, marker: str = "§") -> str:
+    """
+    Kodiert eine Zahl als Folge von Quadranten mit End-/Null-Marker (§),
+    um z.B. 1001 (.  . §) eindeutig von 10010 (.  . . §) zu unterscheiden.
+    """
+    digits = [int(ch) for ch in str(n)]
+    tokens = []
+    for i, d in enumerate(digits):
+        if d == 0:
+            tokens.append("[ ]")  # leerer Quadrant
+        else:
+            tokens.append(f"[{d}]")
+    # Marker schließt die Sequenz ab (insbesondere nach Nullreihen)
+    return " ".join(tokens) + f" {marker}"
+
+
+def count_stack(digit: int, rows: int) -> Dict[str, int]:
+    """
+    Multiplikation durch Zählen:
+    Stapelt `rows` Quadranten der Ziffer `digit` untereinander
+    und zählt nur noch die Spalten Links, Mitte, Rechts.
+    """
+    l, m, r = column_counts(digit)
+    total_l = l * rows
+    total_m = m * rows
+    total_r = r * rows
+    return {
+        "digit": digit,
+        "rows": rows,
+        "links": total_l,
+        "mitte": total_m,
+        "rechts": total_r,
+        "summe": total_l + total_m + total_r,
+        "parity": "ungerade" if (total_m % 2 == 1) else "gerade",
+    }
+
+
+def factorize_by_quadrant_counting(n: int) -> List[Tuple[int, int, Tuple[int, int, int]]]:
+    """
+    Faktorisierungstest über das Quadranten-Zählen:
+    Prüft, welche gleichmäßigen Stapel (Zeilen k * Quadrant d) oder
+    mehrstellige Quadranten-Blöcke die Zielzahl N exakt durch Spaltenzählung erzeugen.
+    Für beliebige Faktoren a * b = N wird b (oder a) als Quadranten-Stapel geprüft.
+    """
+    matches = []
+    for k in range(2, int(n**0.5) + 1):
+        # Zählen in ker-Schritten (geometrisches Raster k x q)
+        if n % k == 0:
+            q = n // k
+            # Spaltenverteilung von q als Quadranten-Sequenz (Zehnerpotenz-Gewichtung)
+            digits_q = [int(ch) for ch in str(q)]
+            # Summierte Spaltengewichte der Einer-/Stellenquadranten
+            l_sum = sum(column_counts(d)[0] * (10 ** idx) for idx, d in enumerate(reversed(digits_q)))
+            m_sum = sum(column_counts(d)[1] * (10 ** idx) for idx, d in enumerate(reversed(digits_q)))
+            r_sum = sum(column_counts(d)[2] * (10 ** idx) for idx, d in enumerate(reversed(digits_q)))
+            matches.append((k, q, (k * l_sum, k * m_sum, k * r_sum)))
+    return matches
+
+
+if __name__ == "__main__":
+    print("=== 1. ZIFFERN 0..10 IM 3x3-QUADRANTEN ===")
+    for d in range(11):
+        l, m, r = column_counts(d)
+        parity = "ungerade (Mitte ungerade)" if m % 2 == 1 else "gerade (L=R, Mitte gerade)"
+        if d == 0:
+            parity = "leer"
+        elif d == 10:
+            parity = "Zehner-Kasten"
+        art = " | ".join(render_quadrant(d))
+        print(f"  {d:2d}: [{art}]  -> (L={l:2d}, M={m:2d}, R={r:2d})  {parity}")
+
+    print("\n=== 2. TESTBEISPIELE DURCH ZÄHLEN ===")
+    ex1 = count_stack(7, 3)
+    print(f"  3 x 7 (3 Quadranten von 7 untereinander):")
+    print(f"    Links={ex1['links']}, Mitte={ex1['mitte']}, Rechts={ex1['rechts']} -> L+R={ex1['links']+ex1['rechts']}, Gesamt={ex1['summe']}")
+
+    ex2 = count_stack(9, 2)
+    print(f"  2 x 9 (zwei Neunen untereinander):")
+    print(f"    Links={ex2['links']}, Mitte={ex2['mitte']}, Rechts={ex2['rechts']} -> {ex2['links']}+{ex2['mitte']}+{ex2['rechts']}={ex2['summe']}")
+
+    print("\n=== 3. NULL-MARKER (§) ZUR ABGRENZUNG ===")
+    print("  1001  ->", encode_number_with_marker(1001))
+    print("  10010 ->", encode_number_with_marker(10010))
+
+    print("\n=== 4. FAKTORISIERUNG ÜBER SPALTENZÄHLUNG ===")
+    for target in [18, 21, 497, 816]:
+        facs = factorize_by_quadrant_counting(target)
+        print(f"  N = {target} ({encode_number_with_marker(target)}):")
+        if not facs:
+            print("    -> Primzahl (kein gleichmäßiger k x q-Stapel)")
+        for k, q, (L, M, R) in facs:
+            print(f"    -> {k:3d} Zeilen x {q:3d}  |  gewichtete Spalten (L={L}, M={M}, R={R})  | Summe={L+M+R}")

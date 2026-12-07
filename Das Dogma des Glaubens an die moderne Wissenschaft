@@ -1,0 +1,116 @@
+{
+  "title": "Algebraische Formalisierung: „Das Dogma des Glaubens an die moderne Wissenschaft“",
+  "sections": [
+    {
+      "id": 1,
+      "heading": "Grundmengen und Operatoren",
+      "elements": [
+        {
+          "symbol": "\\mathcal{R}",
+          "definition": "Menge der physikalischen Realität (beobachtbare Phänomene / empirische Rohdaten)."
+        },
+        {
+          "symbol": "\\mathcal{P}_i",
+          "definition": "Wahrnehmungsoperator eines Subjekts i, wobei \\mathcal{P}_i : \\mathcal{R} \\to \\mathcal{O}_i (Beobachtungsraum des Subjekts i)."
+        },
+        {
+          "symbol": "\\mathcal{W}",
+          "definition": "Menge der möglichen Willensausrichtungen / Zwecke der Forschung."
+        },
+        {
+          "symbol": "\\mathcal{M}_{\\text{wiss}}",
+          "definition": "Menge der institutionellen Regeln, Kriterien und Modelle der etablierten Wissenschaft („Hohepriester“ / Zunft)."
+        },
+        {
+          "symbol": "\\mathcal{C}_{\\text{Macht}}",
+          "definition": "Zielfunktion des institutionellen Machterhalts der Wissenschaftszunft."
+        },
+        {
+          "symbol": "\\neg \\exists \\mathcal{R}_{\\text{unvermittelt}}",
+          "definition": "Es existiert kein Zugang zu \\mathcal{R} außerhalb von \\mathcal{P}_i. Auch die Aussage \\mathcal{S}_j eines anderen Subjekts j unterliegt der Transformation \\mathcal{P}_i(\\mathcal{S}_j)."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "heading": "Historische Verschiebung und Zweck-Elimination (Aufklärung → Moderne)",
+      "elements": [
+        {
+          "label": "Vor-Aufklärung (Kirche)",
+          "formula": "\\text{Dogma}_{\\text{Kirche}} \\cap \\mathcal{O}_{\\text{Anatomie/Astronomie}} = \\emptyset \\implies \\text{Stabilität}(\\text{Kirche}) \\to 0"
+        },
+        {
+          "label": "Feuerbach-Problem (Zweckfrage)",
+          "formula": "\\text{Wenn } \\text{Ziel}(\\mathcal{W}) \\neq \\text{Gott}, \\quad \\text{was ist } \\text{Ziel}(\\mathcal{W})? \\implies \\text{Unbeantwortet } (\\text{undefiniert})"
+        },
+        {
+          "label": "Wissenschaftliche Deklaration",
+          "formula": "\\mathcal{M}_{\\text{wiss}}(\\text{Ziel}(\\mathcal{W})) := \\emptyset \\quad (\\text{irrelevant für Erkenntnisgewinn})"
+        },
+        {
+          "label": "Alleiniges Rationalitätskriterium (\\mathcal{K}_{\\text{rat}})",
+          "formula": "\\mathcal{K}_{\\text{rat}} \\equiv \\mathcal{M}_{\\text{wiss}}, \\quad \\text{obwohl } \\mathcal{M}_{\\text{wiss}} \\text{ inkonsistent } (\\exists x \\in \\mathcal{M}_{\\text{wiss}} : x \\land \\neg x) \\text{ und unvollständig ist.}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "heading": "Das Scrooge-Axiom (Wahrnehmungsnegation durch Modell-Tautologie)",
+      "premise": "Sei o \\in \\mathcal{P}_i(\\mathcal{R}) eine reale Beobachtung, die im Widerspruch zur Wunschvorstellung bzw. zum Modell T \\in \\mathcal{M}_{\\text{wiss}} steht (o \\not\\models T).",
+      "elements": [
+        {
+          "label": "Tautologische Ersetzung",
+          "formula": "\\text{Empirie } (\\mathcal{O}_i) \\mapsto T(T) \\quad (\\text{modellgetriebene Tautologie})"
+        },
+        {
+          "label": "Negationsfunktion (Scrooge-Filter)",
+          "formula": "\\forall o \\in \\mathcal{P}_i(\\mathcal{R}) : \\quad (o \\not\\models T) \\implies \\text{Status}(o) := \\text{„Störung / Lüge“ } (\\text{ungültig})"
+        },
+        {
+          "label": "Spezialfall Psychologie / Kryptographie / KI / Blockchain",
+          "formula": "\\mathcal{M}_{\\text{Disziplin}} = \\text{Willkür}(\\text{Akteur}) \\quad \\text{mit } \\mathcal{O}_{\\text{empirisch}} = \\emptyset"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "heading": "Eingrenzung spezifischer Beobachtungsräume (Goldmedaillen-Modell)",
+      "premise": "Sei \\mathcal{E}(x) der Erfahrungs- und Beobachtungsraum eines Subjekts x, und sei K = \\{k_1, k_2, \\dots, k_n\\} eine Menge einschränkender Bedingungen (z. B. k_1: Geburtsjahr x, k_2: Geschlecht y, k_3: Haarfarbe z, k_4: \\text{Initiale}(\\text{Nachname}) = X, k_5: \\text{Initiale}(\\text{Geburtsort}) = Y, k_6: Training / spezifische Konstellation des Verstandes).",
+      "elements": [
+        {
+          "label": "Eindeutige Identifikation durch Schnittmenge",
+          "formula": "\\bigcap_{m=1}^{n} \\{x \\mid k_m(x) = \\text{wahr}\\} = \\{x^*\\} \\implies |\\mathcal{E}(x^*)| = 1"
+        },
+        {
+          "label": "Zugriffsbeschränkung",
+          "formula": "\\forall i \\notin \\{x^*\\} : \\mathcal{P}_i(\\mathcal{E}(x^*)) = \\emptyset \\quad (\\text{kein direkter Zugriff ohne die spezifische Konstellation } K)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "heading": "Der Fundamentalwiderspruch des wissenschaftlichen Dogmas",
+      "selection_operators": [
+        {
+          "symbol": "\\Sigma_{\\mathcal{R}}",
+          "definition": "Selektion der Konstellation K durch die physikalische Realität \\mathcal{R}."
+        },
+        {
+          "symbol": "\\Sigma_{\\mathcal{M}}",
+          "definition": "Selektion und Kategorisierung der Beobachtung durch die Wissenschaftszunft \\mathcal{M}_{\\text{wiss}}."
+        }
+      ],
+      "validity_definition": {
+        "description": "Das Dogma der modernen Wissenschaft definiert die Gültigkeit V(o) einer Beobachtung o \\in \\mathcal{E}(x^*) als:",
+        "formula": "V(o) = \\begin{cases} 1 & \\text{falls } \\text{Kategorisierung}(o) \\in \\Sigma_{\\mathcal{M}} \\land \\Delta \\mathcal{C}_{\\text{Macht}} \\ge 0 \\\\ 0 & \\text{falls } \\text{Kategorisierung}(o) \\in \\Sigma_{\\mathcal{R}} \\setminus \\Sigma_{\\mathcal{M}} \\end{cases}"
+      },
+      "discrepancy": {
+        "label": "Resultierende Diskrepanz (Physikalischer Fehler vs. Machtfunktion)",
+        "formulas": [
+          "\\text{Für } o \\in \\Sigma_{\\mathcal{R}}(\\mathcal{E}(x^*)): \\quad V_{\\text{Dogma}}(o) = 0 \\quad \\land \\quad V_{\\text{Physik}}(o) = 1",
+          "\\implies \\text{Begründung}(V_{\\text{Dogma}}(o) = 0) \\equiv \\arg\\max_{\\mathcal{M}_{\\text{wiss}}} \\mathcal{C}_{\\text{Macht}} \\quad (\\text{physikalisch falsch: } \\mathcal{M}_{\\text{wiss}} \\not\\cong \\mathcal{R})"
+        ]
+      }
+    }
+  ]
+}

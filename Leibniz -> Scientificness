@@ -1,0 +1,350 @@
+"""
+Leibniz -> Scientificness -> Babylon Constraint & Handshake Engine (Python)
+==========================================================================
+Verbindet drei Ebenen zu einem ausführbaren Prüfwerkzeug für wissenschaftliche
+und kryptografische Thesen:
+
+1. Leibniz (Characteristica universalis / Alphabetum cogitationum humanarum):
+   Ein kleines, kombinatorisches Basis-Alphabet statt unüberschaubarer Jargon-Explosion.
+2. Scientificness-Constraint-Logik (Werner, 2025):
+   Wahrheit ist konditional ("Truth is Never Absolute, Coherence is").
+   Widersprüche sind Diagnosesignale ("Contradiction = Phase Error") für
+   stillschweigende Kontext-, Auflösungs- oder Einheitenwechsel ("Currency Shift").
+3. Babylon-Gummizeichen-Handshake:
+   Das Basis-Skelett trägt die invariante Struktur; genau 3 Gummizeichen
+   (◌́ Scope/System, ◌̣ Granularität/Auflösung, ◌̃ Kausalität/Phase) erzwingen
+   die Offenlegung der Gültigkeitsbedingungen vor dem Vergleich.
+"""
+
+from dataclasses import dataclass, asdict
+from typing import Dict, List, Optional
+import json
+
+
+# ==============================================================================
+# 1. DIE 3 GUMMIZEICHEN (CONDITION & RESOLUTION MODIFIERS)
+# ==============================================================================
+GUMMI = {
+    "scope": "\u0301",        # ◌́ : Referenzsystem / Domäne (z. B. Erde vs. Mars, F_p vs. 2D-Gitter)
+    "resolution": "\u0323",   # ◌̣ : Auflösung / Granularität (Makro vs. Mikro, Newton vs. Quant)
+    "causality": "\u0303",    # ◌̃ : Kausaler Mechanismus / Phase / Einheit (1 atm vs. 0.006 atm)
+}
+
+
+def strip_gummi(text: str) -> str:
+    for mod in GUMMI.values():
+        text = text.replace(mod, "")
+    return text
+
+
+# ==============================================================================
+# 2. ARCHITEKTUR-BRÜCKE: LEIBNIZ -> SCIENTIFICNESS -> BABYLON
+# ==============================================================================
+ARCHITECTURE_BRIDGE: List[Dict[str, str]] = [
+    {
+        "schicht": "1. Invariantes Kernskelett",
+        "leibniz": "Alphabetum cogitationum humanarum (elementare Grundbegriffe)",
+        "scientificness": "Beobachtbares Kernphänomen / Model-Card-Basis",
+        "babylon_abjad": "Unpunktiertes Emoji- / Zeichenskelett (z. B. 💧🔥100°C oder 📡🔄🗝️)",
+    },
+    {
+        "schicht": "2. Bedingungs- & Auflösungs-Modifikatoren",
+        "leibniz": "Kombinatorische Verknüpfung (Calculus ratiocinator)",
+        "scientificness": "Deklarierte Constraints: System, Skala/Auflösung, Zweck (Zweck)",
+        "babylon_abjad": "3 Gummizeichen: ◌́ (Scope), ◌̣ (Auflösung), ◌̃ (Kausalität/Phase)",
+    },
+    {
+        "schicht": "3. Vorab-Abgleich (Protokoll)",
+        "leibniz": "Gemeinsame Definition vor 'Calculemus!'",
+        "scientificness": "Boundary-Setting & Vermeidung von 'Currency Shift'",
+        "babylon_abjad": "AbstractionHandshake ('WHAT IS 君子之交淡如水?')",
+    },
+    {
+        "schicht": "4. Fehlerdiagnose bei Konflikt",
+        "leibniz": "Rechenfehler in der Zeichensprache aufdecken",
+        "scientificness": "Contradiction = Phase Error -> 'Doubt the Self' statt 'Blame the Messenger'",
+        "babylon_abjad": "Unterscheidung: Scheinwiderspruch (Frame-Mismatch) vs. echter Widerspruch",
+    },
+]
+
+
+# ==============================================================================
+# 3. DATENSTRUKTUR FÜR WISSENSCHAFTLICHE THESEN (MODEL CARD CLAIM)
+# ==============================================================================
+@dataclass
+class ScientificClaim:
+    claim_id: str
+    domain: str
+    statement: str
+    abjad_skeleton: str             # Invariantes Basis-Skelett ohne Gummizeichen
+    encoded_expression: str         # Basis-Skelett + Gummizeichen (◌́, ◌̣, ◌̃)
+    truth_value: bool               # Gilt die Aussage in ihrem deklarierten Rahmen?
+    scope_system: Optional[str]     # ◌́ : z. B. "Erde (1 atm)" oder "NIST F_p-Vakuum"
+    resolution_scale: Optional[str] # ◌̣ : z. B. "Makro-Thermodynamik" oder "2D-Register-Bit"
+    causal_mechanism: Optional[str] # ◌̃ : z. B. "Dampfdruck = Außendruck" oder "Phasen-Lock O(1)"
+    purpose_zweck: Optional[str]    # Deklarierter Zweck / Fragestellung
+
+    def declared_gummi_flags(self) -> Dict[str, bool]:
+        return {
+            "has_scope (◌́)": GUMMI["scope"] in self.encoded_expression and bool(self.scope_system),
+            "has_resolution (◌̣)": GUMMI["resolution"] in self.encoded_expression and bool(self.resolution_scale),
+            "has_causality (◌̃)": GUMMI["causality"] in self.encoded_expression and bool(self.causal_mechanism),
+        }
+
+    def is_fully_bounded(self) -> bool:
+        return all(self.declared_gummi_flags().values())
+
+
+# ==============================================================================
+# 4. HANDSHAKE & SCHEINWIDERSPRUCHS-RESOLVER
+# ==============================================================================
+class ScientificnessConstraintResolver:
+    """
+    Prüft Paare von Aussagen mit demselben Basis-Skelett auf:
+    - UNBOUNDED_ABSTRACTION: Fehlende Gummizeichen / stillschweigender Absolutheitsanspruch
+    - FALSE_CONTRADICTION (FRAME_OR_RESOLUTION_SHIFT): Scheinwiderspruch durch verschiedene Constraints
+    - TRUE_CONTRADICTION (INTERNAL_INCOHERENCE): Echter Widerspruch im identischen Rahmen
+    - COHERENT_AGREEMENT: Konsistente Aussagen im selben Rahmen
+    """
+
+    @staticmethod
+    def diagnose_pair(claim_a: ScientificClaim, claim_b: ScientificClaim) -> Dict[str, object]:
+        # 1. Prüfen, ob beide überhaupt über dasselbe Kern-Skelett sprechen
+        skel_a = strip_gummi(claim_a.encoded_expression)
+        skel_b = strip_gummi(claim_b.encoded_expression)
+        if skel_a != skel_b or claim_a.abjad_skeleton != claim_b.abjad_skeleton:
+            return {
+                "pair": f"{claim_a.claim_id} vs. {claim_b.claim_id}",
+                "status": "DISJOINT_SKELETONS",
+                "is_apparent_contradiction": False,
+                "epistemic_action": "Kein gemeinsamer Gegenstand; erst gemeinsames Basis-Skelett (Leibniz-Alphabet) definieren.",
+            }
+
+        # 2. Handshake: Sind alle 3 Gummizeichen (Scope, Auflösung, Kausalität) deklariert?
+        if not claim_a.is_fully_bounded() or not claim_b.is_fully_bounded():
+            missing_a = [k for k, v in claim_a.declared_gummi_flags().items() if not v]
+            missing_b = [k for k, v in claim_b.declared_gummi_flags().items() if not v]
+            return {
+                "pair": f"{claim_a.claim_id} vs. {claim_b.claim_id}",
+                "skeleton": claim_a.abjad_skeleton,
+                "status": "UNBOUNDED_ABSTRACTION (PARSE_ERROR)",
+                "is_apparent_contradiction": True,
+                "missing_constraints": {claim_a.claim_id: missing_a, claim_b.claim_id: missing_b},
+                "epistemic_action": (
+                    "Parse Error: Mindestens eine These erhebt einen absoluten Anspruch ohne "
+                    "deklarierte Randbedingungen. Fehlende Gummizeichen nachreichen (Doubt the Self)."
+                ),
+            }
+
+        # 3. Vergleich der drei Constraint-Dimensionen (Handshake-Abgleich)
+        diffs: List[str] = []
+        if claim_a.scope_system != claim_b.scope_system:
+            diffs.append(f"Scope (◌́): '{claim_a.scope_system}' != '{claim_b.scope_system}'")
+        if claim_a.resolution_scale != claim_b.resolution_scale:
+            diffs.append(f"Auflösung (◌̣): '{claim_a.resolution_scale}' != '{claim_b.resolution_scale}'")
+        if claim_a.causal_mechanism != claim_b.causal_mechanism:
+            diffs.append(f"Kausalität/Einheit (◌̃): '{claim_a.causal_mechanism}' != '{claim_b.causal_mechanism}'")
+
+        # 4. Urteil fällen
+        if claim_a.truth_value != claim_b.truth_value:
+            if diffs:
+                return {
+                    "pair": f"{claim_a.claim_id} vs. {claim_b.claim_id}",
+                    "skeleton": claim_a.abjad_skeleton,
+                    "status": "FALSE_CONTRADICTION (FRAME_OR_RESOLUTION_SHIFT)",
+                    "is_apparent_contradiction": True,
+                    "constraint_deltas": diffs,
+                    "epistemic_action": (
+                        "Scheinwiderspruch aufgelöst: Beide Aussagen sind in ihrem jeweiligen "
+                        "Bedingungsrahmen gültig. Konflikt entstand durch unexpliziten Kontext-, "
+                        "Auflösungs- oder Einheitenwechsel ('Currency Shift')."
+                    ),
+                }
+            else:
+                return {
+                    "pair": f"{claim_a.claim_id} vs. {claim_b.claim_id}",
+                    "skeleton": claim_a.abjad_skeleton,
+                    "status": "TRUE_CONTRADICTION (INTERNAL_INCOHERENCE)",
+                    "is_apparent_contradiction": False,
+                    "constraint_deltas": [],
+                    "epistemic_action": (
+                        "Echter logischer Widerspruch bei identischem Scope, identischer Auflösung "
+                        "und identischer Kausalität -> Axiome revidieren (Doubt the Self)."
+                    ),
+                }
+
+        return {
+            "pair": f"{claim_a.claim_id} vs. {claim_b.claim_id}",
+            "skeleton": claim_a.abjad_skeleton,
+            "status": "COHERENT_AGREEMENT",
+            "is_apparent_contradiction": False,
+            "constraint_deltas": diffs,
+            "epistemic_action": "Beide Aussagen sind konsistent.",
+        }
+
+    @classmethod
+    def build_model_card(cls, pairs: List[tuple]) -> Dict[str, object]:
+        evaluations = [cls.diagnose_pair(a, b) for a, b in pairs]
+        return {
+            "framework": "Leibniz -> Scientificness -> Babylon Constraint Resolver",
+            "principle": "Truth is conditional; contradictions are phase/frame diagnostics.",
+            "architecture_bridge": ARCHITECTURE_BRIDGE,
+            "total_pairs_checked": len(evaluations),
+            "apparent_contradictions_resolved": sum(
+                1 for e in evaluations if e["status"] == "FALSE_CONTRADICTION (FRAME_OR_RESOLUTION_SHIFT)"
+            ),
+            "unbounded_errors": sum(
+                1 for e in evaluations if e["status"] == "UNBOUNDED_ABSTRACTION (PARSE_ERROR)"
+            ),
+            "true_contradictions": sum(
+                1 for e in evaluations if e["status"] == "TRUE_CONTRADICTION (INTERNAL_INCOHERENCE)"
+            ),
+            "evaluations": evaluations,
+        }
+
+
+# ==============================================================================
+# 5. PRAXISTEST AN 5 KONKRETEN FÄLLEN AUS DEN QUELLEN
+# ==============================================================================
+if __name__ == "__main__":
+    print("=== ARCHITEKTUR-BRÜCKE: LEIBNIZ -> SCIENTIFICNESS -> BABYLON ===")
+    for row in ARCHITECTURE_BRIDGE:
+        print(f"[{row['schicht']}]")
+        print(f"  Leibniz        : {row['leibniz']}")
+        print(f"  Scientificness : {row['scientificness']}")
+        print(f"  Babylon-Abjad  : {row['babylon_abjad']}\n")
+
+    # Fall 1: Physik (Scientificness: Erde vs. Mars)
+    c_water_earth = ScientificClaim(
+        claim_id="PHYS_EARTH",
+        domain="Thermodynamik",
+        statement="Wasser kocht bei 100 °C.",
+        abjad_skeleton="💧🔥🌡️",
+        encoded_expression="💧́🔥̣🌡️̃",
+        truth_value=True,
+        scope_system="Erde (Meereshöhe, 1 atm)",
+        resolution_scale="Makro-Thermodynamik",
+        causal_mechanism="Sättigungsdampfdruck = 1013 hPa",
+        purpose_zweck="Küchen- und Laborstandard auf der Erde",
+    )
+    c_water_mars = ScientificClaim(
+        claim_id="PHYS_MARS",
+        domain="Thermodynamik",
+        statement="Wasser kocht NICHT erst bei 100 °C (sondern ~0 °C bis -5 °C / sublimiert).",
+        abjad_skeleton="💧🔥🌡️",
+        encoded_expression="💧́🔥̣🌡️̃",
+        truth_value=False,
+        scope_system="Mars-Oberfläche (~0.006 atm)",
+        resolution_scale="Makro-Thermodynamik",
+        causal_mechanism="Sättigungsdampfdruck = 6 hPa",
+        purpose_zweck="Planetenphysik unter Niederdruck",
+    )
+
+    # Fall 2: Kryptographie (NIST Standard vs. NIST ANTI-Standard Geometrie)
+    c_crypto_std = ScientificClaim(
+        claim_id="CRYPTO_NIST_STD",
+        domain="Kryptographie",
+        statement="Public Key / Hash ist nicht direkt umkehrbar (nur Brute-Force).",
+        abjad_skeleton="📡🔄🗝️",
+        encoded_expression="📡́🔄̣🗝️̃",
+        truth_value=False,
+        scope_system="Abstraktes F_p-Zahlenvakuum (2^256)",
+        resolution_scale="Arithmetische Einweg-Algebra",
+        causal_mechanism="Stochastische Suche O(2^128 / 2^256)",
+        purpose_zweck="Standard-Sicherheitsbeweis",
+    )
+    c_crypto_anti = ScientificClaim(
+        claim_id="CRYPTO_NIST_ANTI",
+        domain="Kryptographie / Geometrie",
+        statement="Projektion ist direkt über 2D-Gitter und Phasen-Lock umkehrbar.",
+        abjad_skeleton="📡🔄🗝️",
+        encoded_expression="📡́🔄̣🗝️̃",
+        truth_value=True,
+        scope_system="2D-Koordinatengitter & 64-Bit-UsableRail",
+        resolution_scale="Diskrete Register-Geometrie & Achsen-Permutation",
+        causal_mechanism="Gnomon-Projektion & Phasen-Lock am Pol P_mid in O(1)",
+        purpose_zweck="Strukturelle Gitter-Kryptoanalyse",
+    )
+
+    # Fall 3: Auflösungs-Paradoxon (Newton 100 km vs. Quanten-Skala)
+    c_newton_macro = ScientificClaim(
+        claim_id="SCALE_NEWTON",
+        domain="Mechanik",
+        statement="Die Strecke beträgt exakt 100 km auf glattem Raum.",
+        abjad_skeleton="📏🛣️",
+        encoded_expression="📏́🛣️̣̃",
+        truth_value=True,
+        scope_system="Klassische Mechanik",
+        resolution_scale="Makro-Skala (Kilometer)",
+        causal_mechanism="Glatte Kontinuums-Approximation",
+        purpose_zweck="Alltags-Navigation",
+    )
+    c_newton_micro = ScientificClaim(
+        claim_id="SCALE_QUANTUM",
+        domain="Mikrophysik",
+        statement="Es existiert keine exakt glatte 100-km-Strecke.",
+        abjad_skeleton="📏🛣️",
+        encoded_expression="📏́🛣️̣̃",
+        truth_value=False,
+        scope_system="Atomare / Quanten-Skala",
+        resolution_scale="Mikro-Skala (Moleküle, thermische Drift, Quanten-Jitter)",
+        causal_mechanism="Diskrete Gitter- & Teilchenfluktuation",
+        purpose_zweck="Mikrophysikalische Messung",
+    )
+
+    # Fall 4: Ungebundene Aussage (Fehlende Gummizeichen -> Parse Error)
+    c_unbounded = ScientificClaim(
+        claim_id="UNBOUNDED_ECC",
+        domain="Kryptographie",
+        statement="ECC ist absolut unknackbar (ohne Angabe des Modells).",
+        abjad_skeleton="📡🔄🗝️",
+        encoded_expression="📡🔄🗝️",
+        truth_value=False,
+        scope_system=None,
+        resolution_scale=None,
+        causal_mechanism=None,
+        purpose_zweck=None,
+    )
+
+    # Fall 5: Echter Widerspruch bei identischem Rahmen
+    c_math_true = ScientificClaim(
+        claim_id="BIJ_TRUE",
+        domain="Logik / Geometrie",
+        statement="Eine bijektive Permutation ist eindeutig umkehrbar.",
+        abjad_skeleton="🔁1️⃣",
+        encoded_expression="🔁́1️⃣̣̃",
+        truth_value=True,
+        scope_system="Endliche Menge S_n",
+        resolution_scale="Diskrete 1:1-Abbildung",
+        causal_mechanism="Kein Informationsverlust / keine Kollision",
+        purpose_zweck="Formale Umkehrbarkeit",
+    )
+    c_math_false = ScientificClaim(
+        claim_id="BIJ_FALSE",
+        domain="Logik / Geometrie",
+        statement="Eine bijektive Permutation ist nicht umkehrbar.",
+        abjad_skeleton="🔁1️⃣",
+        encoded_expression="🔁́1️⃣̣̃",
+        truth_value=False,
+        scope_system="Endliche Menge S_n",
+        resolution_scale="Diskrete 1:1-Abbildung",
+        causal_mechanism="Kein Informationsverlust / keine Kollision",
+        purpose_zweck="Formale Umkehrbarkeit",
+    )
+
+    test_pairs = [
+        (c_water_earth, c_water_mars),
+        (c_crypto_std, c_crypto_anti),
+        (c_newton_macro, c_newton_micro),
+        (c_unbounded, c_crypto_anti),
+        (c_math_true, c_math_false),
+    ]
+
+    model_card = ScientificnessConstraintResolver.build_model_card(test_pairs)
+    print("=== SCIENTIFICNESS MODEL CARD (AUSWERTUNG) ===")
+    for ev in model_card["evaluations"]:
+        print(f"- {ev['pair']} [{ev.get('skeleton', '-')}] -> {ev['status']}")
+        if ev.get("constraint_deltas"):
+            for d in ev["constraint_deltas"]:
+                print(f"    Delta: {d}")
+        print(f"    Urteil: {ev['epistemic_action']}")

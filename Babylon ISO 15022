@@ -1,0 +1,425 @@
+"""
+Babylon ISO 15022 (MT540 / MT541) <-> ISO 20022 (sese.023) Roundtrip-Test
+=========================================================================
+Demonstriert das zweischichtige Abjad-Gummizeichen-Prinzip an einer
+vollständigen Wertpapier-Settlement-Instruktion:
+
+1. Handshake ("WHAT IS 君子之交淡如水?") prüft die Abstraktionsebene.
+2. MT540 (Receive Free) & MT541 (Receive Against Payment) -> Meta-Skelett +
+   3 Gummizeichen (◌́ Scope, ◌̣ Sub-Granularität, ◌̃ Routing/Split) -> sese.023 XML.
+3. Gegenprobe ohne Gummizeichen -> zeigt exakte AMBIGUOUS_XSD_ERROR-Kollisionen.
+4. Rückübersetzung sese.023 XML -> MT540 / MT541 mit 100 % Roundtrip-Verifikation.
+"""
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+import xml.etree.ElementTree as ET
+from xml.dom import minidom
+
+
+# ==============================================================================
+# 1. DIE 3 GUMMIZEICHEN (GRANULARITÄTS-MODIFIKATOREN)
+# ==============================================================================
+GUMMI = {
+    "scope": "\u0301",        # ◌́ : Raum / Domäne / Währungscockpit / Format-Scope
+    "granularity": "\u0323",  # ◌̣ : Sub-Struktur (Dt vs DtTm, UNIT vs FAMT, ISIN)
+    "phase": "\u0303",        # ◌̃ : Routing / Aufspaltung / Payment-Typ (FREE vs APMT)
+}
+
+
+def strip_gummi(text: str) -> str:
+    for mod in GUMMI.values():
+        text = text.replace(mod, "")
+    return text
+
+
+def has_all_modifiers(token: str, required: List[str]) -> bool:
+    return all(mod in token for mod in required)
+
+
+# ==============================================================================
+# 2. ABSTRAKTIONS-HANDSHAKE VOR NACHRICHTENAUSTAUSCH
+# ==============================================================================
+class ISOHandshake:
+    PROBE = "WHAT IS 君子之交淡如水?"
+
+    @staticmethod
+    def negotiate(receiver_reply: str) -> Dict[str, str]:
+        norm = " ".join(receiver_reply.strip().split())
+        has_scope = GUMMI["scope"] in norm
+        has_gran = GUMMI["granularity"] in norm
+        has_phase = GUMMI["phase"] in norm
+
+        if has_scope and has_gran and has_phase:
+            return {
+                "status": "LOCKED_HIGH_GRANULARITY",
+                "channel": "ISO_15022_20022_BABEL_BRIDGE",
+                "gummi_support": "FULL (◌́ + ◌̣ + ◌̃)",
+                "note": "Sender & Empfänger teilen dieselbe Abstraktionsebene; sese.023-Roundtrip aktiv.",
+            }
+        elif has_scope or has_gran or has_phase:
+            return {
+                "status": "PARTIAL_GRANULARITY",
+                "channel": "DEGRADED_BRIDGE",
+                "gummi_support": "PARTIAL",
+                "note": "Nur Teil-Modifikatoren erkannt; XML-Subtypen bleiben mehrdeutig.",
+            }
+        else:
+            return {
+                "status": "FLAT_ABJAD_ONLY",
+                "channel": "LEGACY_NO_GUMMI",
+                "gummi_support": "NONE",
+                "note": "Empfänger ohne Gummizeichen -> AMBIGUOUS_XSD_ERROR bei sese.023.",
+            }
+
+
+# ==============================================================================
+# 3. KANONISCHES META-TOKEN-MODELL (ABJAD-SKELETT + GUMMIZEICHEN)
+# ==============================================================================
+@dataclass
+class MetaToken:
+    base_emoji: str
+    gummi_mods: List[str]
+    payload: Dict[str, str]
+    description: str
+
+    @property
+    def encoded_symbol(self) -> str:
+        return self.base_emoji + "".join(self.gummi_mods)
+
+    @property
+    def abjad_skeleton(self) -> str:
+        return self.base_emoji
+
+
+# ==============================================================================
+# 4. MT540 / MT541 <-> sese.023 ROUNDTRIP ENGINE
+# ==============================================================================
+class Sese023RoundtripBridge:
+    """
+    Bidirektionale Brücke zwischen SWIFT MT540/MT541 (ISO 15022) und
+    ISO 20022 sese.023.001.09 (SecuritiesSettlementTransactionInstruction).
+    """
+
+    @staticmethod
+    def parse_mt_block4(mt_text: str) -> Dict[str, object]:
+        lines = [ln.strip() for ln in mt_text.strip().splitlines() if ln.strip()]
+        fields: Dict[str, object] = {
+            "mt_type": "",
+            "seme": "",
+            "func": "",
+            "sett_date": "",
+            "trad_date": "",
+            "isin": "",
+            "sec_desc": "",
+            "qty_type": "",
+            "qty_val": "",
+            "safekeeping_acc": "",
+            "deag_bic": "",
+            "pset_bic": "",
+            "sett_ccy": None,
+            "sett_amt": None,
+        }
+
+        for ln in lines:
+            if ln.startswith("{MT"):
+                fields["mt_type"] = ln.strip("{}")
+            elif ln.startswith(":20C::SEME//"):
+                fields["seme"] = ln.split("//", 1)[1]
+            elif ln.startswith(":23G:"):
+                fields["func"] = ln.split(":23G:", 1)[1]
+            elif ln.startswith(":98A::SETT//"):
+                fields["sett_date"] = ln.split("//", 1)[1]
+            elif ln.startswith(":98A::TRAD//"):
+                fields["trad_date"] = ln.split("//", 1)[1]
+            elif ln.startswith(":35B:ISIN "):
+                rest = ln.split(":35B:ISIN ", 1)[1]
+                isin, desc = rest.split("/", 1)
+                fields["isin"] = isin.strip()
+                fields["sec_desc"] = desc.strip()
+            elif ln.startswith(":36B::SETT//"):
+                rest = ln.split("//", 1)[1]
+                qtype, qval = rest.split("/", 1)
+                fields["qty_type"] = qtype.strip()
+                fields["qty_val"] = qval.strip().rstrip(",")
+            elif ln.startswith(":97A::SAFE//"):
+                fields["safekeeping_acc"] = ln.split("//", 1)[1]
+            elif ln.startswith(":95P::DEAG//"):
+                fields["deag_bic"] = ln.split("//", 1)[1]
+            elif ln.startswith(":95P::PSET//"):
+                fields["pset_bic"] = ln.split("//", 1)[1]
+            elif ln.startswith(":19A::SETT//"):
+                rest = ln.split("//", 1)[1]
+                fields["sett_ccy"] = rest[:3]
+                fields["sett_amt"] = rest[3:].replace(",", ".")
+
+        if not fields["mt_type"]:
+            fields["mt_type"] = "MT541" if fields["sett_amt"] is not None else "MT540"
+
+        return fields
+
+    @staticmethod
+    def to_meta_tokens(fields: Dict[str, object]) -> List[MetaToken]:
+        is_apmt = fields["sett_amt"] is not None
+        tokens = [
+            MetaToken(
+                base_emoji="🪪",
+                gummi_mods=[GUMMI["scope"], GUMMI["phase"]],
+                payload={"seme": str(fields["seme"]), "func": str(fields["func"])},
+                description="TxId + Function (NEWM -> sese.023)",
+            ),
+            MetaToken(
+                base_emoji="📅",
+                gummi_mods=[GUMMI["scope"], GUMMI["granularity"]],
+                payload={"sett": str(fields["sett_date"]), "trad": str(fields["trad_date"])},
+                description="98A Format A -> ◌̣ erzwingt <Dt> statt <DtTm>",
+            ),
+            MetaToken(
+                base_emoji="🏷️",
+                gummi_mods=[GUMMI["granularity"], GUMMI["phase"]],
+                payload={"isin": str(fields["isin"]), "desc": str(fields["sec_desc"])},
+                description="35B Verbundfeld -> ◌̣+◌̃ spaltet in <ISIN> + <Desc>",
+            ),
+            MetaToken(
+                base_emoji="📦",
+                gummi_mods=[GUMMI["granularity"], GUMMI["phase"]],
+                payload={"qtype": str(fields["qty_type"]), "qval": str(fields["qty_val"])},
+                description="36B UNIT -> ◌̣ wählt <Unit> statt <FaceAmt>",
+            ),
+            MetaToken(
+                base_emoji="🏦",
+                gummi_mods=[GUMMI["scope"], GUMMI["granularity"]],
+                payload={
+                    "safe": str(fields["safekeeping_acc"]),
+                    "deag": str(fields["deag_bic"]),
+                    "pset": str(fields["pset_bic"]),
+                },
+                description="97A/95P Konten & BICs -> <SfkpgAcct>/<DlvrgAgt>/<PlcOfSttlm>",
+            ),
+        ]
+
+        if is_apmt:
+            tokens.append(
+                MetaToken(
+                    base_emoji="💶",
+                    gummi_mods=[GUMMI["scope"], GUMMI["granularity"], GUMMI["phase"]],
+                    payload={"ccy": str(fields["sett_ccy"]), "amt": str(fields["sett_amt"])},
+                    description="19A Betrag -> ◌̃ schaltet <Pmt>APMT</Pmt> (MT541) + Ccy-Attribut",
+                )
+            )
+        else:
+            tokens.append(
+                MetaToken(
+                    base_emoji="🆓",
+                    gummi_mods=[GUMMI["phase"]],
+                    payload={"pmt": "FREE"},
+                    description="Kein 19A-Feld -> ◌̃ setzt <Pmt>FREE</Pmt> (MT540)",
+                )
+            )
+        return tokens
+
+    @staticmethod
+    def check_without_gummi(tokens: List[MetaToken]) -> List[str]:
+        """Simuliert die Mapping-Fehler ohne Gummizeichen."""
+        errors = []
+        for t in tokens:
+            if t.base_emoji == "📅":
+                errors.append(f"{t.abjad_skeleton}: AMBIGUOUS_XSD_ERROR -> <Dt> vs. <DtTm> unbestimmt")
+            elif t.base_emoji == "🏷️":
+                errors.append(f"{t.abjad_skeleton}: AMBIGUOUS_XSD_ERROR -> <ISIN> & <Desc> nicht getrennt")
+            elif t.base_emoji == "📦":
+                errors.append(f"{t.abjad_skeleton}: AMBIGUOUS_XSD_ERROR -> <Unit> vs. <FaceAmt> unbestimmt")
+            elif t.base_emoji in ("💶", "🆓"):
+                errors.append(f"{t.abjad_skeleton}: AMBIGUOUS_XSD_ERROR -> <Pmt>FREE vs. APMT</Pmt> unbestimmt")
+        return errors
+
+    @staticmethod
+    def _iso_date(yyyymmdd: str) -> str:
+        return f"{yyyymmdd[:4]}-{yyyymmdd[4:6]}-{yyyymmdd[6:8]}"
+
+    @staticmethod
+    def _mt_date(iso_date: str) -> str:
+        return iso_date.replace("-", "")
+
+    @classmethod
+    def to_sese023_xml(cls, tokens: List[MetaToken]) -> str:
+        by_emoji = {t.base_emoji: t for t in tokens}
+
+        # Validierung der Gummizeichen vor XML-Erzeugung
+        assert has_all_modifiers(by_emoji["📅"].encoded_symbol, [GUMMI["scope"], GUMMI["granularity"]])
+        assert has_all_modifiers(by_emoji["🏷️"].encoded_symbol, [GUMMI["granularity"], GUMMI["phase"]])
+        assert has_all_modifiers(by_emoji["📦"].encoded_symbol, [GUMMI["granularity"], GUMMI["phase"]])
+
+        doc = ET.Element("Document", xmlns="urn:iso:std:iso:20022:tech:xsd:sese.023.001.09")
+        root = ET.SubElement(doc, "SctiesSttlmTxInstr")
+
+        # TxId
+        ET.SubElement(root, "TxId").text = by_emoji["🪪"].payload["seme"]
+
+        # SttlmTpAndAddtlParams
+        tp = ET.SubElement(root, "SttlmTpAndAddtlParams")
+        ET.SubElement(tp, "SctiesMvmntTp").text = "RECE"
+        if "💶" in by_emoji:
+            ET.SubElement(tp, "Pmt").text = "APMT"
+        else:
+            ET.SubElement(tp, "Pmt").text = "FREE"
+
+        # TradDtls (Trade & Settlement Date)
+        trad_dtls = ET.SubElement(root, "TradDtls")
+        trad_dt = ET.SubElement(ET.SubElement(trad_dtls, "TradDt"), "Dt")
+        ET.SubElement(trad_dt, "Dt").text = cls._iso_date(by_emoji["📅"].payload["trad"])
+
+        sttlm_dt = ET.SubElement(ET.SubElement(trad_dtls, "SttlmDt"), "Dt")
+        ET.SubElement(sttlm_dt, "Dt").text = cls._iso_date(by_emoji["📅"].payload["sett"])
+
+        # FinInstrmId
+        fin_id = ET.SubElement(root, "FinInstrmId")
+        ET.SubElement(fin_id, "ISIN").text = by_emoji["🏷️"].payload["isin"]
+        ET.SubElement(fin_id, "Desc").text = by_emoji["🏷️"].payload["desc"]
+
+        # QtyAndAcctDtls
+        qty_acct = ET.SubElement(root, "QtyAndAcctDtls")
+        sttlm_qty = ET.SubElement(qty_acct, "SttlmQty")
+        if by_emoji["📦"].payload["qtype"] == "UNIT":
+            ET.SubElement(sttlm_qty, "Unit").text = by_emoji["📦"].payload["qval"]
+        else:
+            ET.SubElement(sttlm_qty, "FaceAmt").text = by_emoji["📦"].payload["qval"]
+
+        sfkpg = ET.SubElement(qty_acct, "SfkpgAcct")
+        ET.SubElement(sfkpg, "Id").text = by_emoji["🏦"].payload["safe"]
+
+        # DlvrgSttlmPties
+        dlvrg = ET.SubElement(root, "DlvrgSttlmPties")
+        pset = ET.SubElement(ET.SubElement(dlvrg, "Dpstry"), "Id")
+        ET.SubElement(pset, "AnyBIC").text = by_emoji["🏦"].payload["pset"]
+        deag = ET.SubElement(ET.SubElement(dlvrg, "Pty1"), "Id")
+        ET.SubElement(deag, "AnyBIC").text = by_emoji["🏦"].payload["deag"]
+
+        # SttlmAmt (nur bei MT541 / APMT)
+        if "💶" in by_emoji:
+            amt_parent = ET.SubElement(root, "SttlmAmt")
+            amt_el = ET.SubElement(amt_parent, "Amt", Ccy=by_emoji["💶"].payload["ccy"])
+            amt_el.text = by_emoji["💶"].payload["amt"]
+
+        raw_xml = ET.tostring(doc, encoding="utf-8")
+        return minidom.parseString(raw_xml).toprettyxml(indent="  ")
+
+    @classmethod
+    def from_sese023_xml_to_mt(cls, xml_str: str) -> str:
+        root_doc = ET.fromstring(xml_str)
+        ns = {"s": "urn:iso:std:iso:20022:tech:xsd:sese.023.001.09"}
+        tx = root_doc.find("s:SctiesSttlmTxInstr", ns)
+        assert tx is not None, "Ungültiges sese.023 XML"
+
+        seme = tx.findtext("s:TxId", default="", namespaces=ns)
+        pmt = tx.findtext("s:SttlmTpAndAddtlParams/s:Pmt", default="FREE", namespaces=ns)
+        trad_dt = tx.findtext("s:TradDtls/s:TradDt/s:Dt/s:Dt", default="", namespaces=ns)
+        sett_dt = tx.findtext("s:TradDtls/s:SttlmDt/s:Dt/s:Dt", default="", namespaces=ns)
+        isin = tx.findtext("s:FinInstrmId/s:ISIN", default="", namespaces=ns)
+        desc = tx.findtext("s:FinInstrmId/s:Desc", default="", namespaces=ns)
+
+        unit_val = tx.findtext("s:QtyAndAcctDtls/s:SttlmQty/s:Unit", namespaces=ns)
+        face_val = tx.findtext("s:QtyAndAcctDtls/s:SttlmQty/s:FaceAmt", namespaces=ns)
+        if unit_val is not None:
+            qtype, qval = "UNIT", unit_val
+        else:
+            qtype, qval = "FAMT", (face_val or "0")
+
+        safe_acc = tx.findtext("s:QtyAndAcctDtls/s:SfkpgAcct/s:Id", default="", namespaces=ns)
+        pset_bic = tx.findtext("s:DlvrgSttlmPties/s:Dpstry/s:Id/s:AnyBIC", default="", namespaces=ns)
+        deag_bic = tx.findtext("s:DlvrgSttlmPties/s:Pty1/s:Id/s:AnyBIC", default="", namespaces=ns)
+
+        amt_el = tx.find("s:SttlmAmt/s:Amt", ns)
+        mt_type = "MT541" if (pmt == "APMT" and amt_el is not None) else "MT540"
+
+        lines = [
+            f"{{{mt_type}}}",
+            f":20C::SEME//{seme}",
+            ":23G:NEWM",
+            f":98A::SETT//{cls._mt_date(sett_dt)}",
+            f":98A::TRAD//{cls._mt_date(trad_dt)}",
+            f":35B:ISIN {isin}/{desc}",
+            f":36B::SETT//{qtype}/{qval},",
+            f":97A::SAFE//{safe_acc}",
+            f":95P::DEAG//{deag_bic}",
+            f":95P::PSET//{pset_bic}",
+        ]
+        if mt_type == "MT541" and amt_el is not None:
+            ccy = amt_el.attrib["Ccy"]
+            amt_comma = (amt_el.text or "0").replace(".", ",")
+            lines.append(f":19A::SETT//{ccy}{amt_comma}")
+
+        return "\n".join(lines)
+
+
+# ==============================================================================
+# 5. ROUNDTRIP-TESTLAUF (HANDSHAKE + MT540 + MT541)
+# ==============================================================================
+def normalize_mt(mt_text: str) -> str:
+    return "\n".join(ln.strip() for ln in mt_text.strip().splitlines() if ln.strip())
+
+
+if __name__ == "__main__":
+    print("=== 1. ABSTRAKTIONS-HANDSHAKE VOR DEM FINANZ-ROUTING ===")
+    print(f"Sender Probe : {ISOHandshake.PROBE}")
+    for label, reply in [
+        ("Legacy-Empfänger (ohne Gummizeichen)", "🐱🦉🐯 🐍🦎 🐯🍊"),
+        ("Babel-Empfänger (mit ◌́ + ◌̣ + ◌̃)   ", "🐱̣ㄩ🐯̃ 🐍🦎̃ 🐍́🦎"),
+    ]:
+        res = ISOHandshake.negotiate(reply)
+        print(f"  {label} -> {res['status']} | {res['gummi_support']}")
+
+    mt540_sample = """
+    {MT540}
+    :20C::SEME//TX20261210-540
+    :23G:NEWM
+    :98A::SETT//20261210
+    :98A::TRAD//20261208
+    :35B:ISIN DE0005140008/DEUTSCHE BANK AG
+    :36B::SETT//UNIT/250,
+    :97A::SAFE//ACC-998877-DE
+    :95P::DEAG//DEUTDEFFXXX
+    :95P::PSET//DAKVDEFFXXX
+    """
+
+    mt541_sample = """
+    {MT541}
+    :20C::SEME//TX20261210-541
+    :23G:NEWM
+    :98A::SETT//20261210
+    :98A::TRAD//20261208
+    :35B:ISIN DE0005140008/DEUTSCHE BANK AG
+    :36B::SETT//UNIT/250,
+    :97A::SAFE//ACC-998877-DE
+    :95P::DEAG//DEUTDEFFXXX
+    :95P::PSET//DAKVDEFFXXX
+    :19A::SETT//EUR15000,50
+    """
+
+    bridge = Sese023RoundtripBridge()
+
+    for name, raw_mt in [("MT540 (Receive Free)", mt540_sample), ("MT541 (Receive Against Payment)", mt541_sample)]:
+        print(f"\n=== 2. ROUNDTRIP-TEST: {name} <-> sese.023.001.09 ===")
+        parsed = bridge.parse_mt_block4(raw_mt)
+        tokens = bridge.to_meta_tokens(parsed)
+
+        print("Meta-Tokens (Abjad + 3 Gummizeichen):")
+        for tok in tokens:
+            print(f"  {tok.encoded_symbol} -> {tok.description}")
+
+        errs = bridge.check_without_gummi(tokens)
+        print(f"Ohne Gummizeichen -> {len(errs)} Fehler: {errs[0]}")
+
+        xml_out = bridge.to_sese023_xml(tokens)
+        mt_roundtrip = bridge.from_sese023_xml_to_mt(xml_out)
+
+        orig_norm = normalize_mt(raw_mt)
+        back_norm = normalize_mt(mt_roundtrip)
+        is_exact = (orig_norm == back_norm)
+        assert is_exact, f"Roundtrip-Abweichung bei {name}!"
+
+        print(f"sese.023 XML erzeugt ({len(xml_out.splitlines())} Zeilen) -> Rückübersetzung exakt identisch: {is_exact}")
+        if name.startswith("MT541"):
+            print("\n--- Ausschnitt generiertes sese.023 XML (MT541) ---")
+            print("\n".join(xml_out.splitlines()[:18]))
+            print("  ...")

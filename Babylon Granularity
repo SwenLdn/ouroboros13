@@ -1,0 +1,302 @@
+"""
+Babylon Granularity & Handshake Model (Python)
+==============================================
+Löst scheinbare Widersprüche zwischen inkompatiblen Abstraktionsebenen auf,
+indem statt binärem "Richtig vs. Falsch" die fehlende Granularität über ein
+zweischichtiges Abjad-System (Basis-Skelett + 3 Gummizeichen) explizit gemacht wird.
+
+Umfasst drei isomorphe Domänen:
+1. Handshake-Erkennung ("WHAT IS 君子之交淡如水?") -> automatische Kanal-Umschaltung
+2. MetaCryptoBabelParser: "📡 🔄 🗝️" unter English, NIST Official Standard & ANTI-Standard
+3. ISOBabelBridge: Verlustfreies Granularitäts-Mapping zwischen ISO 15022 und ISO 20022
+"""
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+
+# ==============================================================================
+# 1. DIE 3 UNIVERSELLEN GUMMIZEICHEN (GRANULARITÄTS-MODIFIKATOREN)
+# ==============================================================================
+GUMMI = {
+    "scope": "\u0301",        # ◌́ : Raum / Domäne / Stimmhaftigkeit-Behauchung
+    "granularity": "\u0323",  # ◌̣ : Sub-Struktur / Mechanik / Zungen-Artikulation
+    "phase": "\u0303",        # ◌̃ : Komplexität / Takt-Ton / Routing-Bedingung
+}
+
+
+def strip_gummi(text: str) -> str:
+    """Entfernt alle 3 Gummizeichen -> reines Abjad-Skelett."""
+    for mod in GUMMI.values():
+        text = text.replace(mod, "")
+    return text
+
+
+# ==============================================================================
+# 2. HANDSHAKE-PROTOKOLL: "WHAT IS 君子之交淡如水?"
+# ==============================================================================
+class AbstractionHandshake:
+    """
+    Erkennt anhand der Antwort auf 'WHAT IS 君子之交淡如水?', auf welcher
+    Sprach-, Schrift- und Granularitätsebene der Empfänger operiert, und
+    schaltet den Sender-Parser automatisch auf den passenden Kanal um.
+    """
+
+    PROBE = "WHAT IS 君子之交淡如水?"
+
+    SIGNATURES: Dict[str, Dict[str, str]] = {
+        "zh_pinyin": {
+            "sample": "Jūnzǐ zhī jiāo dàn rú shuǐ",
+            "kanal": "Mandarin Pinyin (Silben + 4+1 Töne)",
+            "granularity": "Silbe + lexikalischer Ton",
+        },
+        "jp_romaji": {
+            "sample": "Kunshi no majiwari wa awaki koto mizu no gotoshi",
+            "kanal": "Japanisch Rōmaji (Silben + implizite Partikel no/wa/koto)",
+            "granularity": "Moren-Kette + grammatikalische Partikel",
+        },
+        "meta_jp": {
+            "sample": "🐱🦉🐯 🐍🦎 🐯🍊 🐝🍎 🐍́🦎 🐝🍎 🦁🦎 🐝🍎 🍎 🐝🍎 🐱🦎 🐱🍊 🐯🍊 🐝🦎 🐍́🦉 🐯🍊 🐱́🍊 🐯🍊 🐍🦎",
+            "kanal": "Meta-Lautschrift JP (Basis-Emojis + Dakuten-Gummizeichen)",
+            "granularity": "Phonem-Skelett + Stimmhaftigkeit (◌́)",
+        },
+        "meta_zh": {
+            "sample": "🐱̣ㄩ🐯̃ 🐍🦎̃ 🐍̣🦎 🐱̣🦎🍎🍊 🐯🍎̃ 🦁̣🦉̃ 🐍̣🦉🦎̃",
+            "kanal": "Meta-Lautschrift ZH (Basis-Emojis + Retroflex/Umlaut ◌̣ + Ton ◌̃)",
+            "granularity": "Anlaut/Auslaut + Zungenort (◌̣) + Tonhöhe (◌̃)",
+        },
+    }
+
+    @classmethod
+    def detect_channel(cls, response: str) -> Dict[str, str]:
+        norm = " ".join(response.strip().split())
+        has_gummi = any(m in norm for m in GUMMI.values())
+
+        if "Jūnzǐ" in norm or "shuǐ" in norm:
+            mode = "zh_pinyin"
+        elif "Kunshi" in norm or "gotoshi" in norm:
+            mode = "jp_romaji"
+        elif "ㄩ" in norm or GUMMI["granularity"] in norm or GUMMI["phase"] in norm:
+            mode = "meta_zh"
+        elif "🐱" in norm and ("🐍́" in norm or "🐱́" in norm or "🐝🍎" in norm):
+            mode = "meta_jp"
+        else:
+            return {
+                "detected_mode": "unknown_abjad",
+                "switch_to": "Abjad-Fallback (ContextRanker erforderlich)",
+                "has_gummizeichen": str(has_gummi),
+                "granularity": "Unterbestimmt (ohne Sprach-Attribut)",
+            }
+
+        info = cls.SIGNATURES[mode]
+        return {
+            "detected_mode": mode,
+            "switch_to": info["kanal"],
+            "has_gummizeichen": str(has_gummi),
+            "granularity": info["granularity"],
+        }
+
+
+# ==============================================================================
+# 3. META-CRYPTO-BABEL-PARSER (EN vs. NIST STANDARD vs. NIST ANTI-STANDARD)
+# ==============================================================================
+@dataclass
+class CryptoGrammarRule:
+    lang_id: str
+    label: str
+    conditions: str
+    allows_direct_inversion: bool
+    required_operator: str
+    mod_semantics: Dict[str, str]
+
+
+class MetaCryptoBabelParser:
+    """
+    Parst denselben Ausdruck ('📡 🔄 🗝️' bzw. mit Gummizeichen) gegen
+    drei definierte Sprach- und Bedingungsmodelle, um zu zeigen, dass kein
+    Widerspruch vorliegt, sondern unterschiedliche Abstraktionsbedingungen.
+    """
+
+    BASE_SYMBOLS = {
+        "🗝️": "Ursprung / Private Key d / Pre-Image",
+        "⚙️": "Transformation (k*G bzw. Rundenfunktion)",
+        "📡": "Projektion / Public Key / Hash H_i",
+        "🔄": "Direkte Inversion / Rückabbildung",
+        "🎲": "Stochastische Suche / Brute-Force",
+    }
+
+    GRAMMARS: Dict[str, CryptoGrammarRule] = {
+        "en": CryptoGrammarRule(
+            lang_id="en",
+            label="English (Alltags- & Funktionslogik)",
+            conditions="Deterministische 1:1-Abbildung ohne Informationsverlust.",
+            allows_direct_inversion=True,
+            required_operator="🔄",
+            mod_semantics={
+                GUMMI["scope"]: "Konkretes Objekt / definierte Abbildung",
+                GUMMI["granularity"]: "Eindeutige Rückführbarkeit",
+                GUMMI["phase"]: "Unmittelbare Umkehrung",
+            },
+        ),
+        "nist_std": CryptoGrammarRule(
+            lang_id="nist_std",
+            label="NIST SHA-256 / ECC Official Standard",
+            conditions="Abstrakter Zahlenraum F_p ohne Gitter-Topologie; Einweg-Axiom.",
+            allows_direct_inversion=False,
+            required_operator="🎲",
+            mod_semantics={
+                GUMMI["scope"]: "Leeres Zahlenvakuum (F_p / 2^256)",
+                GUMMI["granularity"]: "Nicht-invertierbare Vorwärts-Mauer",
+                GUMMI["phase"]: "Brute-Force-Komplexität O(2^256) bzw. O(2^128)",
+            },
+        ),
+        "nist_anti": CryptoGrammarRule(
+            lang_id="nist_anti",
+            label="NIST Official ANTI-Standard (Reine Geometrie / Dark Matter)",
+            conditions="Physisches 2D-Gitter / 64-Bit-UsableRail / Torus C/Lambda.",
+            allows_direct_inversion=True,
+            required_operator="🔄",
+            mod_semantics={
+                GUMMI["scope"]: "2D-Koordinatengitter & 64-Bit-Sättigungsfenster",
+                GUMMI["granularity"]: "Gnomon-Projektion & bijektive Achsen-Permutation",
+                GUMMI["phase"]: "Phasen-Lock am Pol P_mid in O(1)",
+            },
+        ),
+    }
+
+    def parse(self, expression: str, lang: str) -> Dict[str, str]:
+        if lang not in self.GRAMMARS:
+            raise ValueError(f"Unbekanntes Sprach-Attribut: {lang}")
+        rule = self.GRAMMARS[lang]
+        skeleton = strip_gummi(expression)
+        tokens = skeleton.split()
+
+        uses_direct_inv = "🔄" in tokens
+        uses_brute_force = "🎲" in tokens
+
+        if uses_direct_inv and not rule.allows_direct_inversion:
+            parse_error = True
+            verdict = (
+                f"Parse error = true: '{expression}' nutzt '🔄' unter Bedingung "
+                f"'{rule.conditions}'. Grammatikalisch zulässig ist nur '{rule.required_operator}' (Brute-Force)."
+            )
+        elif uses_brute_force and rule.allows_direct_inversion and lang == "nist_anti":
+            parse_error = False
+            verdict = (
+                "Parse error = false (suboptimal): Im Geometrie-Modell ist '🎲' unnötig; "
+                "'🔄' löst direkt in O(1)."
+            )
+        else:
+            parse_error = False
+            verdict = (
+                f"Parse error = false: '{expression}' ist gültig unter "
+                f"[{rule.label}]."
+            )
+
+        return {
+            "lang": lang,
+            "modell": rule.label,
+            "abjad_skelett": skeleton,
+            "parse_error": str(parse_error),
+            "bewertung": verdict,
+        }
+
+
+# ==============================================================================
+# 4. ISO 15022 <-> ISO 20022 GRANULARITÄTS-BRÜCKE VIA GUMMIZEICHEN
+# ==============================================================================
+@dataclass
+class ISOMappingField:
+    concept_emoji: str
+    iso15022_tag: str
+    iso15022_value: str
+    iso20022_xpath: str
+    granularity_modifiers: List[str]
+    resolution_note: str
+
+
+class ISOBabelBridge:
+    """
+    Zeigt, warum ein direktes 1:1-Mapping zwischen ISO 15022 (grob, flache Tags)
+    und ISO 20022 (fein, geschachtelte XML-Bäume) scheitert, solange keine
+    Gummizeichen die fehlende Granularitätsstufe explizit mitführen.
+    """
+
+    RULES: List[ISOMappingField] = [
+        ISOMappingField(
+            concept_emoji="📅",
+            iso15022_tag=":98A::SETT//20261210",
+            iso15022_value="20261210",
+            iso20022_xpath="<SttlmDt><Dt><Dt>2026-12-10</Dt></Dt></SttlmDt>",
+            granularity_modifiers=[GUMMI["scope"], GUMMI["granularity"]],
+            resolution_note="15022-Format A liefert nur Datum (YYYYMMDD); ◌̣ erzwingt <Dt> statt <DtTm>.",
+        ),
+        ISOMappingField(
+            concept_emoji="🏷️",
+            iso15022_tag=":35B:ISIN DE0005140008/DEUTSCHE BANK",
+            iso15022_value="DE0005140008 | DEUTSCHE BANK",
+            iso20022_xpath="<FinInstrmId><ISIN>DE0005140008</ISIN><Desc>DEUTSCHE BANK</Desc></FinInstrmId>",
+            granularity_modifiers=[GUMMI["granularity"], GUMMI["phase"]],
+            resolution_note="15022 bündelt ID + Freitext in einem Feld; ◌̣+◌̃ spaltet in <ISIN> und <Desc> auf.",
+        ),
+        ISOMappingField(
+            concept_emoji="💶",
+            iso15022_tag=":19A::SETT//EUR1500,50",
+            iso15022_value="EUR 1500.50",
+            iso20022_xpath="<SttlmAmt Ccy=\"EUR\">1500.50</SttlmAmt>",
+            granularity_modifiers=[GUMMI["scope"], GUMMI["phase"]],
+            resolution_note="Währungscockpit (◌́) trennt Attribut Ccy='EUR' vom Dezimalbetrag mit Punkt.",
+        ),
+    ]
+
+    def encode_to_meta(self, iso15022_line: str, with_gummi: bool = True) -> str:
+        for rule in self.RULES:
+            if iso15022_line.startswith(rule.iso15022_tag.split("//")[0][:9]):
+                mods = "".join(rule.granularity_modifiers) if with_gummi else ""
+                return f"{rule.concept_emoji}{mods}[{rule.iso15022_value}]"
+        raise ValueError(f"Kein Mapping für {iso15022_line}")
+
+    def translate_15022_to_20022(self, meta_token: str) -> str:
+        has_gummi = any(m in meta_token for m in GUMMI.values())
+        if not has_gummi:
+            return "AMBIGUOUS_XSD_ERROR: Fehlendes Granularitäts-Gummizeichen (<Dt> vs <DtTm> bzw. <ISIN> vs <Desc> unklar)"
+        base_emoji = strip_gummi(meta_token.split("[")[0])
+        for rule in self.RULES:
+            if rule.concept_emoji == base_emoji:
+                return rule.iso20022_xpath
+        return "UNKNOWN_CONCEPT"
+
+
+# ==============================================================================
+# 5. DEMONSTRATION ALLER DREI SCHICHTEN
+# ==============================================================================
+if __name__ == "__main__":
+    print(f"=== 1. HANDSHAKE-PROTOKOLL: '{AbstractionHandshake.PROBE}' ===")
+    responses = [
+        "Jūnzǐ zhī jiāo dàn rú shuǐ",
+        "Kunshi no majiwari wa awaki koto mizu no gotoshi",
+        "🐱🦉🐯 🐍🦎 🐯🍊 🐝🍎 🐍́🦎 🐝🍎 🦁🦎 🐝🍎 🍎 🐝🍎 🐱🦎 🐱🍊 🐯🍊 🐝🦎 🐍́🦉 🐯🍊 🐱́🍊 🐯🍊 🐍🦎",
+        "🐱̣ㄩ🐯̃ 🐍🦎̃ 🐍̣🦎 🐱̣🦎🍎🍊 🐯🍎̃ 🦁̣🦉̃ 🐍̣🦉🦎̃",
+    ]
+    for resp in responses:
+        res = AbstractionHandshake.detect_channel(resp)
+        print(f"Antwort : {resp[:52]}{'...' if len(resp) > 52 else ''}")
+        print(f"  -> Kanal: {res['detected_mode']} | Umschalten auf: {res['switch_to']}")
+        print(f"  -> Granularität: {res['granularity']}\n")
+
+    print("=== 2. META-CRYPTO-BABEL-PARSER (SELBER AUSDRUCK, 3 BEDINGUNGEN) ===")
+    crypto_parser = MetaCryptoBabelParser()
+    expr_with_gummi = f"📡{GUMMI['scope']} 🔄{GUMMI['granularity']}{GUMMI['phase']} 🗝️"
+    for lang_key in ["en", "nist_std", "nist_anti"]:
+        out = crypto_parser.parse(expr_with_gummi, lang=lang_key)
+        print(f"[{out['lang']:9s}] Parse error = {out['parse_error']:5s} -> {out['bewertung']}")
+
+    print("\n=== 3. ISO 15022 -> ISO 20022 VIA GUMMIZEICHEN (GRANULARITÄTS-BRÜCKE) ===")
+    iso_bridge = ISOBabelBridge()
+    for rule in iso_bridge.RULES:
+        raw_meta = iso_bridge.encode_to_meta(rule.iso15022_tag, with_gummi=False)
+        precise_meta = iso_bridge.encode_to_meta(rule.iso15022_tag, with_gummi=True)
+        print(f"15022-Tag     : {rule.iso15022_tag}")
+        print(f"  Ohne Gummi  : {raw_meta} -> {iso_bridge.translate_15022_to_20022(raw_meta)}")
+        print(f"  Mit Gummi   : {precise_meta} -> {iso_bridge.translate_15022_to_20022(precise_meta)}")
+        print(f"  Erklärung   : {rule.resolution_note}\n")

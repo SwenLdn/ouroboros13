@@ -1,0 +1,141 @@
+import pandas as pd
+from dataclasses import dataclass, field
+from typing import Dict, List, Set
+
+# =====================================================================
+# 1. ALPHABETUM COGITATIONUM HUMANARUM (LEIBNIZ' UR-BEGRIFFE)
+# =====================================================================
+
+@dataclass
+class CharacteristicaUniversalis:
+    """
+    Implementiert Leibniz' Konzept, bei dem elementare Grundbegriffe (Skelett)
+    durch Primzahlen repräsentiert werden. Komplexe Begriffe (Gummizeichen / Zusammensetzungen)
+    werden durch Multiplikation (Kombinatorik) deterministisch und umkehrbar erzeugt.
+    """
+    # Definition der unteilbaren mentalen Atome (Primzahlen sichern Eindeutigkeit der Primfaktorzerlegung)
+    PRIME_ALPHABET: Dict[str, int] = field(default_factory=lambda: {
+        "Substanz (Ding)": 2,
+        "Aktivität (Handeln)": 3,
+        "Passivität (Leiden)": 5,
+        "Raum (Ort)": 7,
+        "Zeit (Dauer)": 11,
+        "Zahl (Menge)": 13,
+        "Gleichheit (Harmonie)": 17,
+        "Gegenteil (Negation)": 19
+    })
+
+    # Kontext-Modifikatoren (Gummizeichen) für Abstraktions-Schnittstellen
+    MODIFIERS: Dict[str, float] = field(default_factory=lambda: {
+        "lokal_diskret": 1.0,     # Normale Auflösung
+        "modular_relativ": 1.1,   # Relationaler Kontext (I Ging Dual-Polarität)
+        "unendlich_kontinuierlich": 1.2  # Infinitesimaler Grenzwert
+    })
+
+    def get_concept_value(self, elements: List[str]) -> int:
+        """ Berechnet den kombinatorischen Wert eines Begriffs (Produkt der Primfaktoren) """
+        val = 1
+        for el in elements:
+            val *= self.PRIME_ALPHABET.get(el, 1)
+        return val
+
+    def decompose_concept_value(self, value: int) -> List[str]:
+        """ Rekonstruiert die Grundbegriffe eindeutig aus dem Kombinationswert (Inversion) """
+        components = []
+        temp = value
+        for concept, prime in self.PRIME_ALPHABET.items():
+            while temp % prime == 0:
+                components.append(concept)
+                temp //= prime
+        return components
+
+# =====================================================================
+# 2. HISTORISCHE UNIVERSAL-BRÜCKE (TABELLEN-MODELL)
+# =====================================================================
+
+class UniversalScholarsBridge:
+    """
+    Überführt das historische Umfeld des 17./18. Jahrhunderts in ein strukturiertes
+    Datenmodell zur automatischen Abfrage und Isomorphie-Kopplung.
+    """
+    @staticmethod
+    def get_scholars_df() -> pd.DataFrame:
+        data = [
+            {
+                "Gelehrter": "Gottfried Wilhelm Leibniz",
+                "Lebensdaten": "1646-1716",
+                "Werk / Konzept": "Characteristica universalis & Calculus ratiocinator",
+                "Kern-Ansatz": "Rechnen statt Streiten ('Calculemus!'). Primzahl-Kodierung von Begriffen.",
+                "Chinesischer_Bezug": "I Ging Hexagramme als binäre Arithmetik; Hanzi als begriffliche Universalschrift."
+            },
+            {
+                "Gelehrter": "Athanasius Kircher",
+                "Lebensdaten": "1602-1680",
+                "Werk / Konzept": "Polygraphia nova (1663); China Illustrata (1667)",
+                "Kern-Ansatz": "Kombinatorische Zahlenschrift und Universal-Chiffre.",
+                "Chinesischer_Bezug": "Erste europäische Analysen über die symbolischen Wurzeln der Hanzi."
+            },
+            {
+                "Gelehrter": "Johann Joachim Becher",
+                "Lebensdaten": "1635-1682",
+                "Werk / Konzept": "Character, pro notitia linguarum (1661)",
+                "Kern-Ansatz": "Nummerierter Index von 10.000 Grundbegriffen zur sprachunabhängigen Übersetzung.",
+                "Chinesischer_Bezug": "Ideographischer Code ohne Bindung an lateinische Phonetik."
+            },
+            {
+                "Gelehrter": "Andreas Müller",
+                "Lebensdaten": "ca. 1630-1694",
+                "Werk / Konzept": "Clavis Sinica (1674)",
+                "Kern-Ansatz": "Kombinatorischer Schlüssel zur blitzschnellen Entzifferung von Schriftzeichen.",
+                "Chinesischer_Bezug": "Systematisches Zerlegen komplexer Radikale in logische Basis-Geometrien."
+            },
+            {
+                "Gelehrter": "Christian Mentzel",
+                "Lebensdaten": "1622-1701",
+                "Werk / Konzept": "Sylloge minutiarum lexici Latino-Sinico",
+                "Kern-Ansatz": "Erstes systematisches chinesisch-lateinisches Zeichenlexikon im deutschen Raum.",
+                "Chinesischer_Bezug": "Strukturelle Analyse der Radikal-Klassifikationen."
+            },
+            {
+                "Gelehrter": "Christian Wolff",
+                "Lebensdaten": "1679-1754",
+                "Werk / Konzept": "Philosophia rationalis sive Logica (1728)",
+                "Kern-Ansatz": "Vollständige Systematisierung der rationalen Logik als mathematische Methode.",
+                "Chinesischer_Bezug": "Wissenschaftliche Moralbegründung unabhängig von Offenbarungsreligionen."
+            },
+            {
+                "Gelehrter": "Johann Heinrich Lambert",
+                "Lebensdaten": "1728-1777",
+                "Werk / Konzept": "Neues Organon (1764 - Semiotik)",
+                "Kern-Ansatz": "Formale Zeichentheorie und logischer Kalkül (Vollendung der Epoche vor Boolescher Algebra).",
+                "Chinesischer_Bezug": "Vollständige Entkopplung von natürlicher Sprache hin zur reinen Symbol-Logik."
+            }
+        ]
+        return pd.DataFrame(data)
+
+# =====================================================================
+# 3. VERIFIKATION DES ENGINE-DEMOS
+# =====================================================================
+
+if __name__ == "__main__":
+    # Leibniz-Kombinatorik ausführen
+    leibniz = CharacteristicaUniversalis()
+    
+    # Definition eines komplexen Begriffs: "Veränderung eines Objektes im Raum über die Zeit"
+    # Kombination aus: Substanz, Aktivität, Raum, Zeit
+    elements = ["Substanz (Ding)", "Aktivität (Handeln)", "Raum (Ort)", "Zeit (Dauer)"]
+    combinatorial_id = leibniz.get_concept_value(elements)
+    
+    print(f"=== CALCULUS RATIOCINATOR DEMO ===")
+    print(f"Eingabe-Konstrukte:  {elements}")
+    print(f"Berechneter Charakteristische Zahl (Produkt): {combinatorial_id}")
+    
+    # Eindeutige Inversion (Rückberechnung / Dekomposition)
+    decoded_concepts = leibniz.decompose_concept_value(combinatorial_id)
+    print(f"Eindeutige Inversion (Primfaktor-Zerlegung):  {decoded_concepts}")
+    print(f"Inversion erfolgreich: {set(elements) == set(decoded_concepts)}\n")
+    
+    # Gelehrten-Übersicht ausgeben
+    print("=== CHINESISCH-LOGISCHE WISSENSCHAFTSSPRACHE: HISTORISCHE MITSTREITER ===")
+    pd.set_option('display.max_colwidth', None)
+    display(UniversalScholarsBridge.get_scholars_df()[["Gelehrter", "Lebensdaten", "Werk / Konzept", "Chinesischer_Bezug"]])

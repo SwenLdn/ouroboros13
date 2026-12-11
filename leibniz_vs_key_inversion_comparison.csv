@@ -1,0 +1,6 @@
+Dimension,Leibniz_Characteristica,Key_Inversion_Modell,Gemeinsame_Invarianz
+Atomares Basisskelett,"8 Primzahlen (2, 3, 5, 7, 11, 13, 17, 19)",Diskrete Gitter- & Registerbasis (64-Bit UsableRail / 17x17-Raster),Unteilbare Grundbausteine verhindern Informationsverlust
+Kontext-Modifikatoren,"MODIFIERS (lokal_diskret=1.0, modular=1.1, kontinuierlich=1.2)",Y-Parität am Symmetriepol P_mid (even/odd bzw. EVM v=27/28),Explizite Auflösungsebene löst Mehrdeutigkeiten auf
+Vorwärts-Komposition,Multiplikation -> ID 462,"Projektion d=11 -> (x=6, y=1, parity=1)",Deterministische Verknüpfung zu kompakter Zielgröße
+Inversions-Mechanismus,"Primfaktorzerlegung -> ['Substanz (Ding)', 'Aktivität (Handeln)', 'Raum (Ort)', 'Zeit (Dauer)']",P_mid-Pol- & Paritäts-Rückabbildung -> d=11,Direkte Dekodierung ohne Brute-Force-Suche
+Garantie der Umkehrbarkeit,Eindeutigkeit der Primfaktorzerlegung (Fundamentalsatz),Bijektive Gitter-Permutation + Paritäts-Zweig (O(1)),Bijektion sichert verlustfreie Rückführung

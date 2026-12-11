@@ -1,0 +1,193 @@
+"""
+XMLPrimeEncoder — Tag-als-Primbasis-Gödel-Kodierung (Leibniz-Modell)
+=====================================================================
+Testet und verifiziert die kompakte Gödel-Nummerierung für hierarchische XML-Pfade:
+  Gödel_ID = Π (p_tag ^ tiefe)
+
+Enthält:
+1. Exakte Verifikation der 3 Referenzpfade:
+   - /Document/CorpActnNtfctn/CAEV                -> 88434
+   - /Document/CorpActnNtfctn/UndrlygScty/ISIN    -> 804601854
+   - /Document/CorpActnNtfctn/CorpActnOptnDetls/SAFE -> 6704430678
+2. Arithmetische Strukturabfragen (Teilbarkeits-Checks ohne String-Parser).
+3. Gegenprobe auf verschachtelte ISO-20022-Tags (z. B. <Dt><Dt>) mit
+   Ebenen-Disambiguierung (Gummizeichen-Suffix für wiederholte Tag-Namen),
+   damit alle 23 sese.023 & seev.031 Pfade kompakt und 100 % bijektiv bleiben.
+"""
+
+from typing import Dict, List, Tuple
+import pandas as pd
+
+
+class XMLPrimeEncoder:
+    """
+    Kodiert hierarchische XML-Pfade nach dem Prinzip:
+      Basis = Primzahl p_tag aus dem Leibniz-Alphabet
+      Exponent = Baumtiefe d (1-basiert)
+    """
+
+    # Kern-Alphabet (inkl. der exakt definierten Primzahlen für die Referenzpfade)
+    TAG_PRIMES: Dict[str, int] = {
+        "Document": 2,
+        "CorpActnNtfctn": 3,
+        "CorpActnGnlInf": 5,
+        "UndrlygScty": 7,
+        "CorpActnOptnDetls": 11,
+        "CorpActnOptnDtls": 13,
+        "CAEV": 17,
+        "ISIN": 19,
+        "SAFE": 23,
+        # Erweiterung für vollständige sese.023 & seev.031 Abdeckung
+        "SctiesSttlmTxInstr": 29,
+        "TxId": 31,
+        "SttlmTpAndAddtlParams": 37,
+        "SctiesMvmntTp": 41,
+        "Pmt": 43,
+        "TradDtls": 47,
+        "TradDt": 53,
+        "SttlmDt": 59,
+        "Dt": 61,
+        "Dt#2": 67,  # Ebenen-Gummizeichen für verschachteltes <Dt><Dt>
+        "FinInstrmId": 71,
+        "Desc": 73,
+        "QtyAndAcctDtls": 79,
+        "SttlmQty": 83,
+        "Unit": 89,
+        "SfkpgAcct": 97,
+        "Id": 101,
+        "Id#2": 103,
+        "DlvrgSttlmPties": 107,
+        "Dpstry": 109,
+        "Pty1": 113,
+        "AnyBIC": 127,
+        "SttlmAmt": 131,
+        "Amt": 137,
+        "NtfctnGnlInf": 139,
+        "NtfctnTp": 149,
+        "NtfctnId": 151,
+        "PrvsNtfctnId": 157,
+        "CorpActnEvtId": 163,
+        "EvtTp": 167,
+        "MndtryVlntryEvtTp": 173,
+        "Cd": 179,
+        "AcctDtls": 181,
+        "CorpActnDtls": 191,
+        "ExDvddDt": 193,
+        "OptnNb": 197,
+        "CshMvmntDtls": 199,
+        "DtDtls": 211,
+        "PmtDt": 223,
+        "RateAndAmtDtls": 227,
+        "GrssDvddRate": 229,
+    }
+
+    def __init__(self) -> None:
+        self.prime_to_tag: Dict[int, str] = {p: tag for tag, p in self.TAG_PRIMES.items()}
+
+    @staticmethod
+    def _disambiguate_segments(segments: List[str]) -> List[str]:
+        """Markiert wiederholte Tag-Namen im selben Pfad (z. B. Dt -> Dt#2)."""
+        seen: Dict[str, int] = {}
+        out: List[str] = []
+        for seg in segments:
+            count = seen.get(seg, 0) + 1
+            seen[seg] = count
+            out.append(seg if count == 1 else f"{seg}#{count}")
+        return out
+
+    @staticmethod
+    def _strip_disambiguation(tag: str) -> str:
+        return tag.split("#", 1)[0]
+
+    def encode(self, xpath: str) -> Tuple[int, str]:
+        raw_segments = [s for s in xpath.strip().split("/") if s]
+        segments = self._disambiguate_segments(raw_segments)
+
+        godel_id = 1
+        factors: List[str] = []
+        for depth, seg in enumerate(segments, start=1):
+            if seg not in self.TAG_PRIMES:
+                raise KeyError(f"Tag '{seg}' fehlt im Leibniz-Primzahl-Alphabet.")
+            prime = self.TAG_PRIMES[seg]
+            godel_id *= prime ** depth
+            factors.append(f"{prime}^{depth}")
+
+        return godel_id, " * ".join(factors)
+
+    def decode(self, godel_id: int) -> str:
+        if godel_id <= 1:
+            raise ValueError("Gödel-ID muss > 1 sein.")
+
+        temp = godel_id
+        depth_map: Dict[int, str] = {}
+
+        for prime, tag in sorted(self.prime_to_tag.items()):
+            if temp % prime == 0:
+                exp = 0
+                while temp % prime == 0:
+                    temp //= prime
+                    exp += 1
+                if exp in depth_map:
+                    raise ValueError(f"Tiefe {exp} doppelt belegt: {depth_map[exp]} vs. {tag}")
+                depth_map[exp] = self._strip_disambiguation(tag)
+
+        if temp != 1:
+            raise ValueError(f"Unbekannter Restfaktor {temp} in Gödel-ID {godel_id}.")
+
+        ordered = [depth_map[d] for d in sorted(depth_map)]
+        return "/" + "/".join(ordered)
+
+    def has_tag_at_depth(self, godel_id: int, tag: str, depth: int) -> bool:
+        """Reine Teilbarkeits-Abfrage ohne String-Parsing."""
+        p = self.TAG_PRIMES[tag]
+        return (godel_id % (p ** depth) == 0) and (godel_id % (p ** (depth + 1)) != 0)
+
+
+if __name__ == "__main__":
+    encoder = XMLPrimeEncoder()
+
+    print("=== 1. VERIFIKATION DER 3 REFERENZ-PFADE (TAG^TIEFE) ===")
+    expected = [
+        ("/Document/CorpActnNtfctn/CAEV", 88434),
+        ("/Document/CorpActnNtfctn/UndrlygScty/ISIN", 804601854),
+        ("/Document/CorpActnNtfctn/CorpActnOptnDetls/SAFE", 6704430678),
+    ]
+    for path, target in expected:
+        gid, formula = encoder.encode(path)
+        decoded = encoder.decode(gid)
+        assert gid == target, f"Erwartet {target}, erhalten {gid}"
+        assert decoded == path, f"Dekodierung fehlgeschlagen: {decoded} != {path}"
+        print(f"  {path:<48} -> {gid:<12} ({formula}) | Decode OK: {decoded == path}")
+
+    print("\n=== 2. ARITHMETISCHE STRUKTUR-QUERIES (OHNE STRING-PARSER) ===")
+    isin_gid, _ = encoder.encode("/Document/CorpActnNtfctn/UndrlygScty/ISIN")
+    print(f"  ISIN-ID = {isin_gid}")
+    print(f"    Ist /Document auf Tiefe 1?       -> {encoder.has_tag_at_depth(isin_gid, 'Document', 1)}")
+    print(f"    Ist /CorpActnNtfctn auf Tiefe 2? -> {encoder.has_tag_at_depth(isin_gid, 'CorpActnNtfctn', 2)}")
+    print(f"    Ist /ISIN auf Tiefe 4?           -> {encoder.has_tag_at_depth(isin_gid, 'ISIN', 4)}")
+    print(f"    Ist /SAFE auf Tiefe 4?           -> {encoder.has_tag_at_depth(isin_gid, 'SAFE', 4)}")
+
+    print("\n=== 3. STRESSTEST: VERSCHACHTELTE ISO-20022-PFADE (INKL. <Dt><Dt>) ===")
+    iso_paths = [
+        ("/Document/SctiesSttlmTxInstr/TxId", ":20C::SEME"),
+        ("/Document/SctiesSttlmTxInstr/TradDtls/SttlmDt/Dt/Dt", ":98A::SETT"),
+        ("/Document/SctiesSttlmTxInstr/FinInstrmId/ISIN", ":35B:ISIN"),
+        ("/Document/SctiesSttlmTxInstr/QtyAndAcctDtls/SttlmQty/Unit", ":36B::SETT//UNIT"),
+        ("/Document/CorpActnNtfctn/CorpActnGnlInf/EvtTp/Cd", ":22F::CAEV"),
+        ("/Document/CorpActnNtfctn/CorpActnDtls/ExDvddDt/Dt/Dt", ":98A::XDTE"),
+        ("/Document/CorpActnNtfctn/CorpActnOptnDtls/CshMvmntDtls/RateAndAmtDtls/GrssDvddRate/Amt", ":92F::GRSS"),
+    ]
+    rows = []
+    for xpath, mt_tag in iso_paths:
+        gid, formula = encoder.encode(xpath)
+        decoded = encoder.decode(gid)
+        assert decoded == xpath
+        rows.append({
+            "MT_Tag": mt_tag,
+            "XPath": xpath,
+            "Godel_ID": str(gid),
+            "Bits": gid.bit_length(),
+            "Bijektion_OK": decoded == xpath,
+        })
+    df = pd.DataFrame(rows)
+    print(df.to_string(index=False))

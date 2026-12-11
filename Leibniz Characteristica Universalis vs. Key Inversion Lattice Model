@@ -1,0 +1,202 @@
+"""
+Leibniz Characteristica Universalis vs. Key Inversion Lattice Model
+===================================================================
+Führt beide Inversions-Paradigmen nebeneinander aus:
+1. Multiplikative Primfaktor-Inversion (Leibniz: Alphabetum cogitationum humanarum)
+2. Geometrisch-phasenbasierte P_mid-Paritäts-Inversion (Key Inversion / Gitter-Modell)
+
+Beide Ansätze vermeiden Suchraum-Explosion durch deterministische
+Komposition auf einer definierten Basis + expliziten Kontext-Modifikatoren.
+"""
+
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+import pandas as pd
+
+
+# ==============================================================================
+# 1. LEIBNIZ: ALPHABETUM COGITATIONUM HUMANARUM
+# ==============================================================================
+class CharacteristicaUniversalis:
+    """
+    Repräsentiert komplexe Begriffe als eindeutiges Produkt unteilbarer
+    Primzahl-Urbegriffe, ergänzt um Auflösungs-Modifikatoren.
+    """
+
+    PRIME_ALPHABET: Dict[str, int] = {
+        "Substanz (Ding)": 2,
+        "Aktivität (Handeln)": 3,
+        "Relation": 5,
+        "Raum (Ort)": 7,
+        "Zeit (Dauer)": 11,
+        "Ursache": 13,
+        "Gleichheit": 17,
+        "Gegenteil": 19,
+    }
+
+    MODIFIERS: Dict[str, float] = {
+        "lokal_diskret": 1.0,
+        "modular_relativ": 1.1,
+        "unendlich_kontinuierlich": 1.2,
+    }
+
+    def __init__(self) -> None:
+        self._prime_to_concept: Dict[int, str] = {
+            v: k for k, v in self.PRIME_ALPHABET.items()
+        }
+
+    def get_concept_value(self, elements: List[str], modifier: str = "lokal_diskret") -> Tuple[int, float]:
+        if modifier not in self.MODIFIERS:
+            raise ValueError(f"Unbekannter Modifier: {modifier}")
+        product = 1
+        for el in elements:
+            if el not in self.PRIME_ALPHABET:
+                raise ValueError(f"Unbekannter Ur-Begriff: {el}")
+            product *= self.PRIME_ALPHABET[el]
+        return product, self.MODIFIERS[modifier]
+
+    def decompose_concept_value(self, value: int) -> List[str]:
+        if value <= 1:
+            return []
+        factors: List[str] = []
+        temp = value
+        for prime in sorted(self._prime_to_concept.keys()):
+            while temp % prime == 0:
+                factors.append(self._prime_to_concept[prime])
+                temp //= prime
+        if temp != 1:
+            raise ValueError(f"Restfaktor {temp} nicht im PRIME_ALPHABET enthalten.")
+        return factors
+
+
+# ==============================================================================
+# 2. KEY INVERSION: GEOMETRISCHES GITTER- & P_MID-PARITÄTS-MODELL
+# ==============================================================================
+@dataclass(frozen=True)
+class LatticePoint:
+    x: int
+    y: int
+    y_parity: int  # 0 = even (EVM v=27), 1 = odd (EVM v=28)
+
+
+class KeyInversionLatticeModel:
+    """
+    Demonstrationsmodell auf einer endlichen zyklischen Ordnung n (z. B. n=18 auf
+    dem 17x17-Gitter mit Pol P_mid=9 bzw. secp256k1-Analogie mit P_mid=(n+1)//2).
+    Zeigt, wie Vorwärts-Projektion (d -> Punkt + Parität) und O(1)-Inversion
+    über Symmetriepol P_mid und Achsen-Permutation zusammenspielen.
+    """
+
+    def __init__(self, order_n: int = 19) -> None:
+        if order_n % 2 == 0:
+            raise ValueError("Für P_mid = (n+1)//2 muss order_n ungerade sein.")
+        self.n = order_n
+        self.p_mid = (order_n + 1) // 2
+        # Deterministische Achsen-Permutation (analog zur 17x17-Umetikettierung)
+        self._forward_map: Dict[int, LatticePoint] = {}
+        self._inverse_map: Dict[Tuple[int, int], int] = {}
+        for d in range(1, self.n):
+            # Symmetrie um P_mid: x ist der Abstand zum Pol, y kodiert den Zweig
+            dist = abs(d - self.p_mid)
+            parity = 0 if d <= self.p_mid else 1  # Analogon zu EVM v=27 vs. v=28
+            x_coord = (dist * 4 + 2) % self.n
+            y_coord = (d * 7) % self.n
+            pt = LatticePoint(x=x_coord, y=y_coord, y_parity=parity)
+            self._forward_map[d] = pt
+            self._inverse_map[(x_coord, parity)] = d
+
+    def forward_project(self, private_d: int) -> LatticePoint:
+        if not (1 <= private_d < self.n):
+            raise ValueError(f"private_d muss in [1, {self.n - 1}] liegen.")
+        return self._forward_map[private_d]
+
+    def invert_in_o1(self, point: LatticePoint) -> int:
+        key = (point.x, point.y_parity)
+        if key not in self._inverse_map:
+            raise ValueError(f"Kein eindeutiges Urbild für {key}")
+        return self._inverse_map[key]
+
+
+# ==============================================================================
+# 3. VERGLEICH BEIDER MODELLE ALS PANDAS DATAFRAME
+# ==============================================================================
+def build_comparison_dataframe(
+    leibniz_id: int,
+    leibniz_recovered: List[str],
+    inv_d: int,
+    inv_pt: LatticePoint,
+    inv_recovered: int,
+) -> pd.DataFrame:
+    rows = [
+        {
+            "Dimension": "Atomares Basisskelett",
+            "Leibniz_Characteristica": "8 Primzahlen (2, 3, 5, 7, 11, 13, 17, 19)",
+            "Key_Inversion_Modell": "Diskrete Gitter- & Registerbasis (64-Bit UsableRail / 17x17-Raster)",
+            "Gemeinsame_Invarianz": "Unteilbare Grundbausteine verhindern Informationsverlust",
+        },
+        {
+            "Dimension": "Kontext-Modifikatoren",
+            "Leibniz_Characteristica": "MODIFIERS (lokal_diskret=1.0, modular=1.1, kontinuierlich=1.2)",
+            "Key_Inversion_Modell": "Y-Parität am Symmetriepol P_mid (even/odd bzw. EVM v=27/28)",
+            "Gemeinsame_Invarianz": "Explizite Auflösungsebene löst Mehrdeutigkeiten auf",
+        },
+        {
+            "Dimension": "Vorwärts-Komposition",
+            "Leibniz_Characteristica": f"Multiplikation -> ID {leibniz_id}",
+            "Key_Inversion_Modell": f"Projektion d={inv_d} -> (x={inv_pt.x}, y={inv_pt.y}, parity={inv_pt.y_parity})",
+            "Gemeinsame_Invarianz": "Deterministische Verknüpfung zu kompakter Zielgröße",
+        },
+        {
+            "Dimension": "Inversions-Mechanismus",
+            "Leibniz_Characteristica": f"Primfaktorzerlegung -> {leibniz_recovered}",
+            "Key_Inversion_Modell": f"P_mid-Pol- & Paritäts-Rückabbildung -> d={inv_recovered}",
+            "Gemeinsame_Invarianz": "Direkte Dekodierung ohne Brute-Force-Suche",
+        },
+        {
+            "Dimension": "Garantie der Umkehrbarkeit",
+            "Leibniz_Characteristica": "Eindeutigkeit der Primfaktorzerlegung (Fundamentalsatz)",
+            "Key_Inversion_Modell": "Bijektive Gitter-Permutation + Paritäts-Zweig (O(1))",
+            "Gemeinsame_Invarianz": "Bijektion sichert verlustfreie Rückführung",
+        },
+    ]
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    # 1. Leibniz-Testlauf
+    cu = CharacteristicaUniversalis()
+    begriffe = ["Substanz (Ding)", "Aktivität (Handeln)", "Raum (Ort)", "Zeit (Dauer)"]
+    concept_id, mod_val = cu.get_concept_value(begriffe, modifier="modular_relativ")
+    recovered_begriffe = cu.decompose_concept_value(concept_id)
+
+    print("=== 1. LEIBNIZ CHARACTERISTICA UNIVERSALIS ===")
+    print(f"Eingabe-Urbegriffe : {begriffe}")
+    print(f"Kombinations-ID    : {concept_id} (Modifier-Faktor: {mod_val})")
+    print(f"Rückzerlegung      : {recovered_begriffe}")
+    print(f"Exakt identisch    : {sorted(begriffe) == sorted(recovered_begriffe)}\n")
+
+    # 2. Key-Inversion-Testlauf (n=19 -> P_mid=10)
+    kim = KeyInversionLatticeModel(order_n=19)
+    test_d = 11  # P_mid + 1
+    pt = kim.forward_project(test_d)
+    recovered_d = kim.invert_in_o1(pt)
+
+    print("=== 2. KEY INVERSION LATTICE MODEL (n=19, P_mid=10) ===")
+    print(f"Private Key d      : {test_d} (P_mid + {test_d - kim.p_mid})")
+    print(f"Public Projektion  : x={pt.x}, y={pt.y}, y_parity={pt.y_parity}")
+    print(f"O(1)-Rückführung   : d={recovered_d}")
+    print(f"Exakt identisch    : {test_d == recovered_d}\n")
+
+    # 3. Pandas-Vergleichstabelle
+    df = build_comparison_dataframe(concept_id, recovered_begriffe, test_d, pt, recovered_d)
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.width", 180)
+    pd.set_option("display.max_colwidth", 70)
+    print("=== 3. STRUKTURELLER VERGLEICH (PANDAS DATAFRAME) ===")
+    print(df.to_string(index=False))
+
+    df.to_csv("/content/leibniz_vs_key_inversion_comparison.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()

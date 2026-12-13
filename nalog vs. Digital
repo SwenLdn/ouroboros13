@@ -1,0 +1,30 @@
+{
+  "title": "Analog vs. Digital: Schwellenwert-Physik und Zustandszuordnung",
+  "misconception": {
+    "false_answer": "Schall besteht aus kontinuierlichen Luftdruckschwankungen. Ein Mikrofon wandelt diese in eine stufenlose elektrische Spannungskurve um.",
+    "correction": "Die Vorstellung einer idealen, stufenlosen analogen Aufzeichnung ist ein theoretisches Konstrukt. Jedes physische Medium unterliegt realen Schwellenwerten, Trägheit und Hysterese."
+  },
+  "core_difference": "Der Unterschied liegt nicht in stufenlos vs. abgestuft, sondern in der Art der Zustandszuordnung: kontextfreier Determinismus (digital) vs. physikalische Pfadabhängigkeit (analog).",
+  "systems": {
+    "digital": {
+      "paradigm": "Explizite, kontextfreie Zuordnung (Diskrete Äquivalenzklassen)",
+      "resolution_limit": "Logische Schwellenwerte: Quantisierungsstufen (2^n) und Abtastrate (f_s).",
+      "intermediate_values_behavior": "Zwischenwerte (1a, 1b, 1c) werden durch Rundung an einem Komparator-Schwellenwert einer festen Zahl (1 oder 2) zugeordnet; die Feinstruktur geht verloren.",
+      "path_dependency": false,
+      "memorylessness": "Bei Standard-PCM hängt die Zuordnung eines Messpunkts nicht davon ab, ob zuvor 10 oder 0 anlag.",
+      "error_character": "Diskreter Zuordnungsfehler (Quantisierungsrauschen, Aliasing)."
+    },
+    "analog": {
+      "paradigm": "Kontinuierliche physikalische Kopplung mit Pfadabhängigkeit (Hysterese & Trägheit)",
+      "resolution_limit": "Physikalische Schwellenwerte: Ruheträgheit, Haftreibung, thermisches Grundrauschen (Noise Floor).",
+      "intermediate_values_behavior": "Kontinuierliche Verformung unter der Summe einwirkender Kräfte (Signal + Trägheit + Materialwiderstand), solange die physikalische Reizschwelle überschritten wird.",
+      "path_dependency": true,
+      "examples": {
+        "gradual_rise": "Bei langsamem Anstieg (1a -> 1b -> 1c -> 2) folgt der Schneidstichel kontinuierlich, da die Haftreibung bereits überwunden ist.",
+        "abrupt_swing": "Nach einem extremen Ausschlag (10) führen Trägheit und Rückstellkraft dazu, dass das System überschwingt oder erst ab 1c wieder greift."
+      },
+      "error_character": "Kontinuierliche Verzerrung (Verrundung von Transienten, Rauschen, Überschwingen)."
+    }
+  },
+  "key_takeaway": "Analog ist eine pfadabhängige, kontinuierliche Materialverformung unter realen physikalischen Schwellen; Digital erzwingt eine kontextfreie, starre Zuordnung zu einem endlichen Symbolvorrat."
+}

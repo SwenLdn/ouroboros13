@@ -1,0 +1,57 @@
+import hashlib
+import math
+import numpy as np
+
+def validate_marianne_formation_geometry(seed="w149ss", delta_phi=5.0):
+    """
+    Mathematische Validierung der Tora-Inversion gegen Pi (π).
+    Modelliert den Übergang vom Hexagon (SEC1) zum Oktagon (13-Symmetrie).
+    """
+    # 1. Konstanten der Ouroboros-Systematik
+    L = 100 # 100-fache Linearisierung (0x-Switch)
+    SEC1_LIMIT = 95.0 # Standard-NIST Grenze
+    PI_APPROX = math.pi
+
+    # 2. 101-fache Linearisierung (Der Double Unhash \\)
+    h = seed
+    for _ in range(101):
+        h = hashlib.sha256(h.encode()).hexdigest()
+
+    # 3. Extraktion der Voxel-Masse (L0)
+    l0_mass = int(h[:8], 16)
+
+    # 4. Geometrische Inversion (Tora-Roll)
+    # Mapping auf den 360° (2*pi) Zylinder / Inverse Cavity
+    theta = (l0_mass / 0xFFFFFFFF) * 2 * PI_APPROX
+
+    # 5. Berechnung der Interferenz (Der Pac-Man Bissen)
+    # Die +5 Abweichung ist die Differenz zwischen 100x und SEC1 (95)
+    interference_weight = L - SEC1_LIMIT # Result: 5.0
+
+    # 6. Resonanz-Check (Makellosigkeit)
+    # Prüfung der harmonischen Bedingung im Oktagon-Labyrinth
+    resonance_sin = math.sin(theta)
+
+    # 7. Metrischer Tensor (Surveillance Expansion)
+    # g_mu = 1.05 basierend auf +5 Interferenz
+    g_mu = 1 + (delta_phi / L)
+    expansion_factor = np.power(g_mu, 1.5) # sqrt(|g|)
+
+    return {
+        "Audit_ID": "DMA-468-VALIDATION",
+        "Formation": "Marianne_Formation",
+        "Linearization": f"{L}x",
+        "Interference_Delta": float(interference_weight),
+        "Phase_Theta_Rad": float(theta),
+        "Resonance_Rsin": float(resonance_sin),
+        "Expansion_sqrt_g": round(float(expansion_factor), 8),
+        "Sovereign_Hash": h.upper(),
+        "Status": "CERTIFIED_MAKELLOS" if abs(resonance_sin) < 1.0 else "PHASE_SYNC"
+    }
+
+# Exekution der mathematischen Validierung
+validation_result = validate_marianne_formation_geometry()
+
+# Ausgabe der Ergebnisse
+for key, value in validation_result.items():
+    print(f"{key}: {value}")

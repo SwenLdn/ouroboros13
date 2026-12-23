@@ -1,0 +1,108 @@
+{
+  "audit_id": "scientificness_4domain_circularity_audit_2026",
+  "title": "Scientificness 4-Domain Audit: Theory-Independent Anchor vs. Circular Ex-Post Attribution",
+  "generated_at": "2026-12-23T03:20:29-08:00",
+  "core_axiom": "Without a theory-independent anchor, a model becomes theory-reflexive rather than falsifiable by declaring its own model-driven outcome to be proof of its alleged internal cause.",
+  "domains": [
+    {
+      "domain_id": "market_regulator_insider_trading",
+      "domain_label": "Börsenaufsicht (Insiderhandel / Rechtsstaatliche Sanktion)",
+      "epistemic_status": "FALSIFIABLE_EVIDENCE_CHAIN",
+      "alleged_internal_cause": "Kenntnis nicht-öffentlicher, kurssensibler Tatsachen vor Veröffentlichung",
+      "actual_observable": "Erfolgreiche Transaktion + externe, vom Kursergebnis unabhängige Kausalspur",
+      "theory_independent_anchor_present": true,
+      "anchor_mechanism": "Nachweisbare Insiderposition und dokumentierter Informationsfluss vor/neben der Wette (z. B. Angestellter, Closed-Window-Handel, E-Mail- oder Kommunikationsspur; Bewertung auf Basis von Act und Knowledge-at-Time).",
+      "burden_of_proof": "Binäre Beweisschwelle: Anlageerfolg allein begründet keinen Verstoß; Sanktion erfordert harte, verifizierbare Realwelt-Belege außerhalb des Marktergebnisses.",
+      "circularity_flags": []
+    },
+    {
+      "domain_id": "market_microstructure_informed_trader",
+      "domain_label": "Market-Microstructure-Theorie (Informed Trader & Ersatzvariable 'Aufmerksamkeit')",
+      "epistemic_status": "THEORY_REFLEXIVE_TAUTOLOGY",
+      "alleged_internal_cause": "Privater Informationsvorsprung über den Fundamentalwert bzw. im legalen Single-Stock-Fall 'höhere Aufmerksamkeit/Bemühung'",
+      "actual_observable": "Nachträglicher Anlageerfolg (Gewinn vs. Verlust bei Einstieg vs. Ausstieg)",
+      "theory_independent_anchor_present": false,
+      "anchor_mechanism": null,
+      "burden_of_proof": "Umgehung der Beweispflicht: Erfolg wird rückwirkend als Beleg dafür gewertet, der Akteur sei 'informed' oder 'aufmerksamer' gewesen (Post-Event Storytelling).",
+      "normative_contradiction": "Die Theorie benötigt den Informed Trader als Preisfindungs-Mechanismus, während das Marktmissbrauchsrecht genau diesen Akteur bei börsennotierten Einzelaktien mit Ad-hoc-Pflichten verbietet.",
+      "circularity_flags": [
+        "claim_observable_mismatch",
+        "normative_self_contradiction_theory_vs_law",
+        "nominal_tautology_virtus_dormitiva",
+        "psychologization_via_attention_proxy",
+        "non_falsifiable_ex_post_attribution"
+      ]
+    },
+    {
+      "domain_id": "pathologizing_psychology",
+      "domain_label": "Pathologisierende Psychologie & Gutachterwesen",
+      "epistemic_status": "THEORY_REFLEXIVE_TAUTOLOGY",
+      "alleged_internal_cause": "Unbeobachtbare innere Verfassung, Disposition oder 'Störung' (z. B. Maladaptation)",
+      "actual_observable": "Äußeres Verhalten / Normabweichung im Vergleich zu einer sozialen oder institutionellen Norm",
+      "theory_independent_anchor_present": false,
+      "anchor_mechanism": null,
+      "burden_of_proof": "Zirkelschluss: Keine physisch prüfbare Beweiskette; das beobachtete Verhalten wird etikettiert und das Etikett anschließend als Ursache des Verhaltens ausgegeben.",
+      "circularity_flags": [
+        "unobservable_latent_variable_reification",
+        "psychologization_replacing_acts_with_inner_states",
+        "immunization_against_falsification",
+        "nominal_tautology_virtus_dormitiva"
+      ]
+    },
+    {
+      "domain_id": "quantum_mechanics_standard_formalism",
+      "domain_label": "Quantenmechanik (Standardformalismus & Wigner-Delay-Methodik)",
+      "epistemic_status": "THEORY_REFLEXIVE_FEEDBACK_LOOP",
+      "alleged_internal_cause": "Unitäre Reversibilität (durch i vorausgesetzt), Punktwahrscheinlichkeit im Konfigurationsraum, physikalischer Wigner-Zeitverzug",
+      "actual_observable": "Interferometrische Phasenverschiebung (nach Modell-Subtraktion) bzw. räumlich ausgedehnte Detektor-Integration",
+      "theory_independent_anchor_present": false,
+      "anchor_mechanism": null,
+      "burden_of_proof": "Geschlossene Validierungsschleife: Messdaten werden durch das Modell bereinigt, der extrahierte Parameter (z. B. relativer Delay ohne absoluten Offset) wird gegen dasselbe Modell kalibriert und als dessen Bestätigung gewertet.",
+      "circularity_flags": [
+        "empirical_circularity_model_defines_and_confirms_observable",
+        "algebraic_circularity_built_in_reversibility_via_i",
+        "claim_observable_mismatch",
+        "epistemic_fragility_relative_only_result",
+        "causal_vacuum_fitted_parameter_as_explanation"
+      ]
+    }
+  ],
+  "informed_trader_deconstruction_chain": [
+    {
+      "step": 1,
+      "name": "Normativer Selbstwiderspruch",
+      "description": "Klassische Mikrostruktur-Modelle (Glosten & Milgrom, Kyle, O'Hara) fordern Akteure mit nicht-öffentlichem Informationsvorsprung zur Preisfindung, obwohl das Kapitalmarktrecht genau diesen Insiderhandel unter Strafe stellt."
+    },
+    {
+      "step": 2,
+      "name": "Zusammenbruch der Ex-ante-Trennung",
+      "description": "Bei einer regulierten Einzelaktie mit Ad-hoc-Publizität stehen allen legalen Akteuren dieselben öffentlichen Daten zur Verfügung; im isolierten Single-Stock-Fall (Einstieg vs. Ausstieg) existiert ex ante kein Trennkriterium zwischen informed und uninformed."
+    },
+    {
+      "step": 3,
+      "name": "Flucht in die psychologische Ersatzvariable",
+      "description": "Information wird stillschweigend in unbeobachtbare innere Zustände wie 'Aufmerksamkeit' oder 'Fleiß' umgedeutet, obwohl Aufmerksamkeit kein Zukunfts-Orakel ist, sondern ein kapazitätsbegrenzter Filter."
+    },
+    {
+      "step": 4,
+      "name": "Zirkuläre Ex-post-Attribuierung",
+      "description": "Ohne unabhängige Messung wird dem Gewinner nachträglich 'Aufmerksamkeit/Information' und dem Verlierer 'Unaufmerksamkeit/Noise' zugeschrieben."
+    }
+  ],
+  "mechanical_counter_invariant": {
+    "system": "Central Limit Order Book (CLOB)",
+    "replaces": "Verborgener Fundamentalwert & psychologische Trader-Etiketten",
+    "principles": [
+      "Diskretes Gitter mit Mindesthandelseinheit (Delta = 1: Tick Size x Lot Size)",
+      "Pfadabhängige, nicht-kommutative Zustandsübergänge über Preis-Zeit-Priorität (FIFO)",
+      "Preis als emergente Grenzlinie zwischen diskreten Kauf- und Verkaufsströmen unter lokalen Kapazitätsschwellen"
+    ]
+  },
+  "grounding_sources": [
+    "Scientificness-noun-saentfknes (12).pdf",
+    "A Unified Theory of Markets (1).docx",
+    "Arcada attack.docx",
+    "die Gefahr der psychologischen Content filter.docx",
+    "ssrn-5798203.pdf"
+  ]
+}
